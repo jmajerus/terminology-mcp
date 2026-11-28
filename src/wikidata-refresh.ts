@@ -62,11 +62,28 @@ async function wikidata(query: string, accept: string, userAgent: string): Promi
   }
 }
 
+/**
+ * Fetches and parses, fetching again when the answer can't be parsed. The query service sometimes sends a cut-off
+ * body with a 200 status (seen 2026-11-28: an N-Triples line ending mid-IRI), which a second request answers whole.
+ */
+export async function parsedAnswer<T>(fetchText: () => Promise<string>, parse: (text: string) => T, attempts = 3,
+  wait = (attempt: number) => sleep(5000 * attempt)): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    const text = await fetchText();
+    try { return parse(text); }
+    catch (error) {
+      if (attempt >= attempts) throw new Error(`Wikidata's answer could not be read after ${attempts} tries: ${error instanceof Error ? error.message : error}`);
+      await wait(attempt);
+    }
+  }
+}
+
 async function facts(qids: string[], userAgent: string): Promise<Map<string, Facts>> {
   const found = new Map<string, Facts>();
   for (let i = 0; i < qids.length; i += BATCH) {
     if (i) await sleep(1000);
-    const batch = factsFrom(parseTriples(await wikidata(factsQuery(qids.slice(i, i + BATCH)), 'application/n-triples', userAgent)));
+    const query = factsQuery(qids.slice(i, i + BATCH));
+    const batch = await parsedAnswer(() => wikidata(query, 'application/n-triples', userAgent), text => factsFrom(parseTriples(text)));
     batch.items.forEach((value, key) => found.set(key, value));
   }
   return found;
@@ -96,7 +113,7 @@ async function main() {
   const mark = (qid: string, role: Role) => roles.set(qid, (roles.get(qid) ?? new Set()).add(role));
   linked.forEach(term => mark(term.qid, 'linked'));
   if (providers.length) {
-    const rows = JSON.parse(await wikidata(discoveryQuery(providers), 'application/sparql-results+json', userAgent)) as
+    const rows = await parsedAnswer(() => wikidata(discoveryQuery(providers), 'application/sparql-results+json', userAgent), JSON.parse) as
       { results: { bindings: { item: { value: string } }[] } };
     rows.results.bindings.forEach(row => { const qid = qidOf(row.item.value); if (qid) mark(qid, 'discovered'); });
     await sleep(1000);
