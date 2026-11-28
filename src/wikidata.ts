@@ -107,10 +107,10 @@ export function factsFrom(quads: Quad[]): Mirror {
  * lone surrogate becomes U+FFFD.
  */
 export function parseTriples(text: string): Quad[] {
-  const decoded = text
-    .replace(/\\u(d[89ab][0-9a-f]{2})\\u(d[c-f][0-9a-f]{2})/gi, (_, high: string, low: string) =>
-      String.fromCharCode(parseInt(high, 16), parseInt(low, 16)))
-    .replace(/\\ud[89a-f][0-9a-f]{2}/gi, '\\uFFFD');
+  // An escaped backslash (\\) is matched first and kept, so text that merely reads "\uD83C" is left alone.
+  const decoded = text.replace(/\\\\|\\u(d[89ab][0-9a-f]{2})\\u(d[c-f][0-9a-f]{2})|\\ud[89a-f][0-9a-f]{2}/gi,
+    (match: string, high?: string, low?: string) => match === '\\\\' ? match
+      : high && low ? String.fromCharCode(parseInt(high, 16), parseInt(low, 16)) : '\\uFFFD');
   return new Parser({ format: 'N-Triples' }).parse(decoded);
 }
 

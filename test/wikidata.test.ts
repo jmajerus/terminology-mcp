@@ -213,6 +213,10 @@ test('parseTriples decodes the surrogate-pair escapes Wikidata sends for emoji',
   const quads = parseTriples(`<${E}Q1> <${L}> "\\uD83C\\uDF0C"@mul .\n<${E}Q2> <${L}> "a\\uD83Cb"@en .\n`);
   assert.equal(quads[0].object.value, '🌌');
   assert.equal(quads[1].object.value, 'a�b');
+  // An escaped backslash is text, not the start of an escape: this label reads 🌌 literally.
+  assert.equal(parseTriples(`<${E}Q3> <${L}> "\\\\uD83C\\\\uDF0C"@en .\n`)[0].object.value, '\\uD83C\\uDF0C');
+  // An escaped backslash just before a real pair keeps both.
+  assert.equal(parseTriples(`<${E}Q4> <${L}> "\\\\\\uD83C\\uDF0C"@en .\n`)[0].object.value, '\\🌌');
   const emoji = factsFrom(quads).items.get('Q1')!;
   assert.deepEqual(factsFrom(parseTriples(mirrorTriples({ items: new Map([['Q1', emoji]]) }))).items.get('Q1'), emoji);
 });
