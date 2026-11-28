@@ -1,7 +1,7 @@
 import { Parser, Writer, Store as RdfStore, DataFactory, type Quad, type Term as RdfTerm } from 'n3';
 import { z } from 'zod';
 import { RdfXmlParser } from 'rdfxml-streaming-parser';
-import { DomainError, iriSchema, importPlanSchema, termIri as publicIri, type ImportPlan, type Notation } from './model.js';
+import { DomainError, iriSchema, importPlanSchema, linkKinds, skosMatches, termIri as publicIri, type ImportPlan, type Notation } from './model.js';
 import type { Store } from './store.js';
 import { readCollections } from './collections.js';
 import { analyseStructure } from './import-structure.js';
@@ -22,7 +22,11 @@ const setting = <T extends string>(values: string[], allowed: readonly T[], name
     throw new DomainError(422, `A scheme's ${name} is one of ${allowed.join(', ')}.`);
   return values[0] as T | undefined;
 };
-const matches = ['exactMatch', 'closeMatch', 'broadMatch', 'narrowMatch', 'relatedMatch'] as const;
+const matches = skosMatches;
+const FOAF_HOMEPAGE = 'http://xmlns.com/foaf/0.1/homepage';
+// Link kinds that aren't SKOS mappings, by predicate. They have no inverse, so only the term's own triples count.
+const pageLinks = [['homepage', FOAF_HOMEPAGE], ['seeAlso', 'http://www.w3.org/2000/01/rdf-schema#seeAlso']] as const;
+const linkPredicate = (match: string) => pageLinks.find(([kind]) => kind === match)?.[1] ?? SKOS + match;
 export const importRequestSchema = z.object({
   format: z.enum(['turtle', 'sparql', 'graph-json']), data: z.string().max(5 * 1024 * 1024).optional(),
   endpoint: z.string().optional(), graph: iriSchema.optional(), sourceScheme: iriSchema,
@@ -234,7 +238,7 @@ export function planSkos(store: Store, data: string | RdfStore, request: ImportR
   const resolveRelated = (uri: string) => members.has(uri) || known.some(term => term.sourceUri === uri || term.aliases.includes(uri));
   const supported = new Set([RDF + 'type', SKOS + 'inScheme', SKOS + 'prefLabel', SKOS + 'altLabel', SKOS + 'scopeNote',
     SKOS + 'definition', SKOS + 'broader', SKOS + 'narrower', SKOS + 'related', SKOS + 'topConceptOf', SKOS + 'notation',
-    ...matches.map(match => SKOS + match), DCT + 'isReplacedBy', EX + 'status', EX + 'alias', EX + 'opposite', EX + 'slug', EX + 'formerSlug']);
+    ...matches.map(match => SKOS + match), ...pageLinks.map(([, predicate]) => predicate), DCT + 'isReplacedBy', EX + 'status', EX + 'alias', EX + 'opposite', EX + 'slug', EX + 'formerSlug']);
   const schemeSupported = new Set([RDF + 'type', SKOS + 'prefLabel', SKOS + 'hasTopConcept', SKOS + 'notation', DCT + 'description', EX + 'hierarchy', EX + 'admissionTest', EX + 'slugUniqueDepth', EX + 'slugScope', EX + 'proposalSource', EX + 'outline', EX + 'maxDepth']);
   const plainLiterals = (subject: RdfTerm, predicate: string, field: string) => objects(subject, predicate).map(value => {
     if (value.termType !== 'Literal') throw new DomainError(422, `${field} must be literals.`); return value.value;
@@ -282,11 +286,12 @@ export function planSkos(store: Store, data: string | RdfStore, request: ImportR
       aliases: plainLiterals(subject, EX + 'alias', 'Aliases'),
       ...(slugs.length ? { slug: slugs[0] } : {}), formerSlugs: plainLiterals(subject, EX + 'formerSlug', 'Former slugs'),
       replacedBy: named(objects(subject, DCT + 'isReplacedBy'), 'Replacement'),
-      links: matches.flatMap(match => {
+      links: matches.flatMap((match): { uri: string; match: (typeof linkKinds)[number] }[] => {
         const inverse = match === 'broadMatch' ? 'narrowMatch' : match === 'narrowMatch' ? 'broadMatch' : match;
         return [...new Set([...named(objects(subject, SKOS + match), 'SKOS mapping'),
           ...named(rdf.getSubjects(nn(SKOS + inverse), subject, null), 'Inverse SKOS mapping')])].map(uri => ({ uri, match }));
-      }),
+      }).concat(pageLinks.flatMap(([match, predicate]) =>
+        [...new Set(named(objects(subject, predicate), 'Page link'))].map(uri => ({ uri, match })))),
     };
   });
   const plan = importPlanSchema.parse({ scheme: { id: request.schemeId,
@@ -350,7 +355,7 @@ export async function exportSkos(store: Store, schemeId: string, at?: number): P
     for (const other of all.filter(other => other.scheme !== schemeId))
       for (const relation of other.relations.filter(r => r.type === 'related' && r.target === term.id))
         add(s, SKOS + 'related', termIri(other.id));
-    term.links.forEach(link => add(s, SKOS + link.match, nn(link.uri)));
+    term.links.forEach(link => add(s, linkPredicate(link.match), nn(link.uri)));
     term.aliases.forEach(alias => add(s, EX + 'alias', lit(alias)));
     add(s, EX + 'slug', lit(term.slug));
     term.formerSlugs.forEach(value => add(s, EX + 'formerSlug', lit(value)));

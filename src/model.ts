@@ -16,9 +16,18 @@ export const iriSchema = z.string().max(2000).refine(value => /^[a-z][a-z0-9+.-]
   && !/^(javascript|data|vbscript|file):/i.test(value)
   && !/[\u0000-\u0020<>"{}|^`\\]/u.test(value), 'Use an absolute IRI');
 export const relationSchema = z.object({ type: z.enum(['related', 'opposite']), target: id }).strict();
+/** The five SKOS mapping relations: what another vocabulary's concept is to this term. */
+export const skosMatches = ['exactMatch', 'closeMatch', 'broadMatch', 'narrowMatch', 'relatedMatch'] as const;
+export const skosMatchSchema = z.enum(skosMatches);
+/**
+ * A link is a SKOS mapping, or a page about the term's subject rather than a concept: `homepage` (foaf:homepage,
+ * the subject's own site, such as a product's official page) or `seeAlso` (rdfs:seeAlso, e.g. a package or
+ * repository). Neither has an inverse, and neither claims the target as a concept.
+ */
+export const linkKinds = [...skosMatches, 'homepage', 'seeAlso'] as const;
 export const linkSchema = z.object({
   uri: iriSchema,
-  match: z.enum(['exactMatch', 'closeMatch', 'broadMatch', 'narrowMatch', 'relatedMatch']),
+  match: z.enum(linkKinds),
 }).strict();
 export const XSD_STRING = 'http://www.w3.org/2001/XMLSchema#string';
 export const RDF_LANG_STRING = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString';
@@ -49,7 +58,7 @@ export const createTermSchema = z.object({
   language: z.string().regex(/^[a-zA-Z]+(?:-[a-zA-Z0-9]+)*$/).optional(),
   // The term in another scheme it was copied from; resolved like a proposal's source.
   source: z.object({ ref: z.string().trim().min(1).max(2000), scheme: id.optional(),
-    match: linkSchema.shape.match.default('closeMatch') }).strict().optional(),
+    match: skosMatchSchema.default('closeMatch') }).strict().optional(),
 }).strict();
 export const editTermSchema = z.object({
   ...fields, notations: z.array(notationSchema).max(100).optional(), expectedChanged: z.number().int().positive(),
@@ -90,7 +99,7 @@ export type Term = Omit<CreateTerm, 'status' | 'slug' | 'source'> & {
 export const proposeTermSchema = z.object({
   scheme: id, label: text.optional(), broader: z.string().min(1).max(2000).optional(),
   source: z.string().trim().min(1).max(2000).optional(), sourceScheme: id.optional(),
-  match: linkSchema.shape.match.default('closeMatch'),
+  match: skosMatchSchema.default('closeMatch'),
   altLabels: fields.altLabels, scopeNote: fields.scopeNote, slug: slugSchema.optional(),
   proposer: text.optional(), evidence: evidenceSchema.optional(), requestId: z.string().trim().min(1).max(200).optional(),
 }).strict();

@@ -304,7 +304,7 @@ function renderRelations() {
 function addLink(link, changed = true) {
   const row = document.createElement('div');
   row.className = 'relation-add link-row';
-  row.innerHTML = `<select aria-label="Reference match"><option value="exactMatch" ${link.match === 'exactMatch' ? 'selected' : ''}>Exact match</option><option value="closeMatch" ${link.match === 'closeMatch' ? 'selected' : ''}>Close match</option>${['broadMatch', 'narrowMatch', 'relatedMatch'].map(match => `<option value="${match}" ${link.match === match ? 'selected' : ''}>${match.replace('Match', ' match')}</option>`).join('')}</select><input class="target" type="text" aria-label="Reference URL" value="${escape(link.uri)}" placeholder="https://…" required><a class="button small link-open" target="_blank" rel="noopener noreferrer" aria-label="Open reference in a new tab" title="Open in a new tab">↗</a><button type="button" class="button small" aria-label="Remove reference">×</button>`;
+  row.innerHTML = `<select aria-label="Reference match"><option value="exactMatch" ${link.match === 'exactMatch' ? 'selected' : ''}>Exact match</option><option value="closeMatch" ${link.match === 'closeMatch' ? 'selected' : ''}>Close match</option>${['broadMatch', 'narrowMatch', 'relatedMatch'].map(match => `<option value="${match}" ${link.match === match ? 'selected' : ''}>${match.replace('Match', ' match')}</option>`).join('')}<option value="homepage" ${link.match === 'homepage' ? 'selected' : ''}>Homepage</option><option value="seeAlso" ${link.match === 'seeAlso' ? 'selected' : ''}>See also</option></select><input class="target" type="text" aria-label="Reference URL" value="${escape(link.uri)}" placeholder="https://…" required><a class="button small link-open" target="_blank" rel="noopener noreferrer" aria-label="Open reference in a new tab" title="Open in a new tab">↗</a><button type="button" class="button small" aria-label="Remove reference">×</button>`;
   row.querySelector('button').onclick = () => { row.remove(); markDirty(); };
   const gloss = document.createElement('p'); gloss.className = 'help link-gloss'; gloss.hidden = true; row.append(gloss);
   // The reference opens in a new tab; only http(s) URLs get a link, so a pasted javascript: URL never becomes one.
@@ -538,6 +538,17 @@ async function describeLink(row) {
       gloss.innerHTML = `${what}<a href="${escape(item.puzzle.url)}" target="_blank" rel="noopener noreferrer">${escape(item.puzzle.title)} ↗</a>${item.text ? `: ${escape(clip(item.text, 220))}` : ''}`;
     }
     gloss.classList.toggle('form-error', !item.found);
+    gloss.hidden = false; return;
+  }
+  // A Wikidata link names its item from the local mirror, and says when Wikidata has merged it into another.
+  if (/^https?:\/\/(www\.)?wikidata\.org\/(entity|wiki)\/Q\d+$/.test(uri)) {
+    let item = null;
+    try { ({ item } = await api(`wikidata?uri=${encodeURIComponent(uri)}`)); } catch { return; }
+    if (!item || input.value.trim() !== uri) return;
+    if (!item.found) gloss.textContent = 'The Wikidata mirror has no such item. It may be new since the last refresh, or deleted.';
+    else if (item.redirectedTo) gloss.textContent = `Wikidata merged this item into ${item.redirectedTo.label ?? item.redirectedTo.qid} (${item.redirectedTo.qid}). Relink to it.`;
+    else gloss.textContent = `${item.label ?? item.qid}${item.description ? `: ${item.description}` : ''}${item.developers?.length ? ` · by ${item.developers.map(d => d.label ?? d.qid).join(', ')}` : ''}`;
+    gloss.classList.toggle('form-error', !item.found || !!item.redirectedTo);
     gloss.hidden = false; return;
   }
   if (!uri.startsWith('https://en-word.net/id/')) return;

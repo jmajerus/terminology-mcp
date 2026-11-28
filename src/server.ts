@@ -16,6 +16,7 @@ import { createMcpServer } from './mcp.js';
 import { AccessError, authorizeRequest, proxiedRequest, requestAccessConfig, type RequestAccessConfig } from './access.js';
 import type { JWTVerifyGetKey } from 'jose';
 import type { WordnetLookup, WordnetSearch } from './wordnet.js';
+import type { WikidataLookup } from './wikidata.js';
 import type { CcLookup, CcSearch } from './concept-clusters.js';
 
 async function body(req: IncomingMessage, limit = 128 * 1024): Promise<unknown> {
@@ -48,7 +49,7 @@ function json(res: ServerResponse, status: number, value: unknown) {
 }
 
 export function createApp(store: Store, options: { demo?: boolean; origins?: string[]; deploymentFile?: string;
-  access?: RequestAccessConfig; accessKeys?: JWTVerifyGetKey; editUrl?: string; wordnet?: WordnetLookup; wordnetSearch?: WordnetSearch;
+  access?: RequestAccessConfig; accessKeys?: JWTVerifyGetKey; editUrl?: string; wordnet?: WordnetLookup; wordnetSearch?: WordnetSearch; wikidata?: WikidataLookup;
   conceptClusters?: CcLookup; conceptClustersSearch?: CcSearch } = {}) {
   const origins = allowedOrigins(options.origins);
   const access = options.access ?? requestAccessConfig({}, ['terminology-mcp', 'terminology-mcp.localdomain']);
@@ -90,7 +91,7 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         }
         const input = await body(req);
         const mcp = createMcpServer(store, { caller, wordnet: options.wordnet, wordnetSearch: options.wordnetSearch,
-          conceptClusters: options.conceptClusters, conceptClustersSearch: options.conceptClustersSearch });
+          conceptClusters: options.conceptClusters, conceptClustersSearch: options.conceptClustersSearch, wikidata: options.wikidata });
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
         res.on('close', () => { void mcp.close().catch(error => console.error('MCP cleanup failed:', error)); });
         try { await mcp.connect(transport); await transport.handleRequest(req, res, input); }
@@ -186,6 +187,11 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         if (req.method === 'GET' && url.pathname === '/api/wordnet') {
           const uri = url.searchParams.get('uri') ?? '';
           json(res, 200, { synset: options.wordnet && uri.length <= 2000 ? await options.wordnet(uri) : null }); return;
+        }
+        // A Wikidata link's label and description from the local mirror, for display only; item is null when there is nothing to show.
+        if (req.method === 'GET' && url.pathname === '/api/wikidata') {
+          const uri = url.searchParams.get('uri') ?? '';
+          json(res, 200, { item: options.wikidata && uri.length <= 2000 ? await options.wikidata(uri) : null }); return;
         }
         if (req.method === 'GET' && url.pathname === '/api/changes') {
           json(res, 200, { log: store.logId, version: store.version, changes: store.changes(numberParam(url, 'since') ?? 0,

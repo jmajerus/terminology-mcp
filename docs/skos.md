@@ -132,6 +132,14 @@ All five SKOS mapping predicates are stored as external references:
 | `skos:narrowMatch` | Narrower matching concept |
 | `skos:relatedMatch` | Associatively matching concept |
 
+Two more link kinds point at pages about the term's subject rather than at
+concepts. They have no inverse, and they never count as a claim on a concept:
+
+| Link | Predicate | Use |
+| --- | --- | --- |
+| `homepage` | `foaf:homepage` | The subject's own site, such as a product's official page |
+| `seeAlso` | `rdfs:seeAlso` | Another page about it, such as a package or source repository |
+
 Mapping targets remain absolute IRIs, including URNs. They need not already
 exist locally and are not dereferenced. A mapping is not treated as identity:
 an `exactMatch` target does not automatically become an alias or replacement.

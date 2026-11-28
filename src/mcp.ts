@@ -7,6 +7,7 @@ import { conceptGraph, graphEdges, graphTypes } from './graph.js';
 import { exportSkos } from './skos.js';
 import { notice, type TermKeys } from './keys.js';
 import type { WordnetLookup, WordnetSearch } from './wordnet.js';
+import type { WikidataLookup } from './wikidata.js';
 import type { CcLookup, CcSearch } from './concept-clusters.js';
 
 const at = z.number().int().nonnegative().optional().describe('Changelog version. Omit for current; reuse a returned version to pin subsequent reads.');
@@ -65,7 +66,7 @@ async function run(work: () => unknown | Promise<unknown>): Promise<CallToolResu
 
 /** Each HTTP request owns a server/transport; every tool captures one changelog version. */
 export function createMcpServer(store: Store, options: { caller?: string; wordnet?: WordnetLookup; wordnetSearch?: WordnetSearch;
-  conceptClusters?: CcLookup; conceptClustersSearch?: CcSearch } = {}): McpServer {
+  conceptClusters?: CcLookup; conceptClustersSearch?: CcSearch; wikidata?: WikidataLookup } = {}): McpServer {
   const server = new McpServer({ name: 'terminology-mcp', version: '0.1.0' }, { instructions:
     'Read the master terminology vocabulary. Start with list_schemes or search_terms, then use stable IDs or concept keys (scheme:slug, e.g. human-work:conflict) for lookup, graphs and concept sets. '
     + 'A term reference is tried as a stable ID, then an exact alias, then scheme:slug; each term carries its key. '
@@ -104,12 +105,13 @@ export function createMcpServer(store: Store, options: { caller?: string; wordne
     const narrower = args.narrower ? narrowerMatches(store.terms(undefined, v), keys) : undefined;
     return { version: v, ...found, items: found.items.map(t => ({ ...key(t), iri: termIri(t), ...(narrower ? { narrowerMatches: narrower(t) } : {}) })) };
   }));
-  server.registerTool('get_term', { description: 'Resolve a stable ID, exact alias or scheme:slug (e.g. human-work:conflict), including retired terms, replacements and all incoming/outgoing typed connections. The term carries its key (scheme:slug) for reuse. A link to an Open English WordNet synset (https://en-word.net/id/…) carries wordnet: the synset\'s words, part of speech and definition, or found=false when WordNet has no such synset; it is absent when the WordNet server cannot be reached. A link to a Concept Clusters puzzle or one of its clusters, terms or bridges (urn:concept-clusters:puzzle:…) carries conceptClusters: the item\'s kind, label and fact or note, and the puzzle\'s title and public url, which an article can link to; found=false when the puzzle or item is no longer published.',
+  server.registerTool('get_term', { description: 'Resolve a stable ID, exact alias or scheme:slug (e.g. human-work:conflict), including retired terms, replacements and all incoming/outgoing typed connections. The term carries its key (scheme:slug) for reuse. A link to an Open English WordNet synset (https://en-word.net/id/…) carries wordnet: the synset\'s words, part of speech and definition, or found=false when WordNet has no such synset; it is absent when the WordNet server cannot be reached. A link to a Concept Clusters puzzle or one of its clusters, terms or bridges (urn:concept-clusters:puzzle:…) carries conceptClusters: the item\'s kind, label and fact or note, and the puzzle\'s title and public url, which an article can link to; found=false when the puzzle or item is no longer published. A link to a Wikidata item (http://www.wikidata.org/entity/Q…) carries wikidata, read from a local mirror refreshed weekly rather than from Wikidata: the label, description, official websites, developers and inception, redirectedTo when Wikidata merged the item into another (relink the term), or found=false when the mirror has no such item; it is absent when the mirror cannot be reached.',
     inputSchema: z.object({ ref, at }).strict(), annotations }, args => run(async () => {
     const v = version(args.at), keys = store.termKeys(v), found = keys.resolve(args.ref), keyedTerm = keyed(keys)(found.term);
     const term = { ...keyedTerm, links: await Promise.all(keyedTerm.links.map(async link => {
-      const [synset, item] = await Promise.all([options.wordnet?.(link.uri), options.conceptClusters?.(link.uri)]);
+      const [synset, item, entity] = await Promise.all([options.wordnet?.(link.uri), options.conceptClusters?.(link.uri), options.wikidata?.(link.uri)]);
       if (synset) { const { uri: _uri, ...wordnet } = synset; return { ...link, wordnet }; }
+      if (entity) { const { uri: _uri, ...wikidata } = entity; return { ...link, wikidata }; }
       if (item) { const { uri: _uri, ...conceptClusters } = item; return { ...link, conceptClusters }; }
       return link;
     })) };

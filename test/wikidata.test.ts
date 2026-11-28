@@ -1,0 +1,152 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Store } from '../src/store.js';
+import { planSkos, exportSkos, parseRdf } from '../src/skos.js';
+import {
+  buildReport, discoveryQuery, factsFrom, factsQuery, itemFrom, lookupQuery, mirrorTriples, parseTriples, qidOf, reportText,
+  sameSite, wikidataConfig, wikidataLookup, type Facts, type Mirror,
+} from '../src/wikidata.js';
+import { linkedTerms } from '../src/wikidata-refresh.js';
+
+const E = 'http://www.wikidata.org/entity/';
+const facts = (qid: string, extra: Partial<Facts> = {}): Facts =>
+  ({ qid, aliases: [], types: [], developers: [], websites: [], parents: [], roles: [], ...extra });
+const mirror = (...items: Facts[]): Mirror => ({ items: new Map(items.map(item => [item.qid, item])) });
+
+test('qidOf accepts entity IRIs and wiki page URLs, and nothing else', () => {
+  assert.equal(qidOf(`${E}Q138457287`), 'Q138457287');
+  assert.equal(qidOf('https://www.wikidata.org/wiki/Q95'), 'Q95');
+  assert.equal(qidOf(`${E}P31`), null);
+  assert.equal(qidOf(`${E}Q0`), null);
+  assert.equal(qidOf('https://example.org/Q95'), null);
+  assert.equal(qidOf(`${E}Q95> . <x`), null);
+});
+
+test('wikidataConfig: unset means the shared LAN Oxigraph, off turns lookups off', () => {
+  assert.deepEqual(wikidataConfig({}), { baseUrl: 'http://oxigraph.localdomain:7878', graph: 'urn:wikidata:graph:mirror', timeoutMs: 3000 });
+  assert.equal(wikidataConfig({ WIKIDATA_MIRROR_SPARQL: 'off' }), null);
+});
+
+test('queries refuse anything that is not an item id or a safe graph name', () => {
+  assert.throws(() => factsQuery(['Q1', 'Q2 } DROP ALL {']), /Not a Wikidata item id/);
+  assert.throws(() => discoveryQuery(['P31']), /Not a Wikidata item id/);
+  assert.throws(() => lookupQuery('Q1', 'urn:x> } DROP ALL { <y'), /Unsafe graph/);
+  assert.match(discoveryQuery(['Q95']), /wdt:P749\|wdt:P127\)\?/);
+});
+
+test('the mirror graph round-trips through N-Triples, keeping English only', () => {
+  const original: Mirror = { refreshed: '2026-11-27T00:00:00.000Z', items: new Map([
+    ['Q1', facts('Q1', { label: 'Claude Code', description: 'AI-based tool "made" by Anthropic', aliases: ['CC'], types: ['Q140456475'],
+      developers: ['Q2'], websites: ['https://claude.com/product/claude-code'], inception: '2025-02-24T00:00:00Z', roles: ['linked'] })],
+    ['Q2', facts('Q2', { label: 'Anthropic', parents: [], roles: ['developer'] })],
+    ['Q3', facts('Q3', { sameAs: 'Q1', roles: ['linked'] })],
+  ]) };
+  const back = factsFrom(parseTriples(mirrorTriples(original)));
+  assert.equal(back.refreshed, original.refreshed);
+  assert.deepEqual([...back.items.values()], [...original.items.values()]);
+  const french = factsFrom(parseTriples(`<${E}Q1> <http://www.w3.org/2000/01/rdf-schema#label> "Code Claude"@fr .\n`));
+  assert.equal(french.items.get('Q1')!.label, undefined);
+});
+
+test('itemFrom names developers and merge targets, and says when the mirror lacks the item', () => {
+  const m = mirror(facts('Q1', { label: 'Gemini', developers: ['Q30688088'] }), facts('Q30688088', { label: 'Google DeepMind' }),
+    facts('Q9', { sameAs: 'Q1' }));
+  assert.deepEqual(itemFrom(`${E}Q1`, 'Q1', m).developers, [{ qid: 'Q30688088', label: 'Google DeepMind' }]);
+  assert.deepEqual(itemFrom(`${E}Q9`, 'Q9', m).redirectedTo, { qid: 'Q1', label: 'Gemini' });
+  assert.deepEqual(itemFrom(`${E}Q7`, 'Q7', m), { uri: `${E}Q7`, found: false, qid: 'Q7' });
+});
+
+test('wikidataLookup reads the mirror graph, caches, and gives null when it cannot answer', async () => {
+  const config = { baseUrl: 'http://mirror.test', graph: 'urn:wikidata:graph:mirror', timeoutMs: 1000 };
+  let calls = 0;
+  const answering = (async () => { calls++; return new Response(`<${E}Q1> <http://www.w3.org/2000/01/rdf-schema#label> "Claude Code"@en .\n`); }) as unknown as typeof fetch;
+  const lookup = wikidataLookup(config, answering);
+  assert.equal((await lookup(`${E}Q1`))?.label, 'Claude Code');
+  assert.equal((await lookup('https://www.wikidata.org/wiki/Q1'))?.uri, 'https://www.wikidata.org/wiki/Q1');
+  assert.equal(calls, 1);
+  assert.equal(await lookup('https://example.org/x'), null);
+  const failing = wikidataLookup(config, (async () => new Response('', { status: 503 })) as unknown as typeof fetch);
+  assert.equal(await failing(`${E}Q1`), null);
+  assert.equal(await wikidataLookup(null)(`${E}Q1`), null);
+});
+
+test('sameSite compares hosts, allowing subdomains but not sibling domains', () => {
+  assert.ok(sameSite('https://www.cursor.com/', 'https://cursor.com/en'));
+  assert.ok(sameSite('https://docs.anthropic.com/x', 'https://anthropic.com'));
+  assert.ok(!sameSite('https://claude.ai', 'https://claude.com'));
+  assert.ok(!sameSite('not a url', 'https://claude.com'));
+});
+
+test('buildReport flags merges, deletions, changes, cross-check disagreements, and new discoveries', () => {
+  const previous = mirror(
+    facts('Q10', { label: 'Old name', description: 'a tool', websites: ['https://a.example'], developers: ['Q2'], roles: ['linked'] }),
+    facts('Q50', { label: 'Known bot', roles: ['discovered'] }));
+  const next = mirror(
+    facts('Q10', { label: 'New name', description: 'a tool', websites: ['https://b.example'], developers: ['Q2'], roles: ['linked'] }),
+    facts('Q11', { label: 'Gemini', developers: ['Q30'], websites: ['https://gemini.google.com'], roles: ['linked'] }),
+    facts('Q12', { label: 'Copilot', developers: ['Q40'], roles: ['linked'] }),
+    facts('Q13', { sameAs: 'Q11', roles: ['linked'] }),
+    facts('Q2', { label: 'Maker' }), facts('Q30', { label: 'Google DeepMind', parents: ['Q95'] }), facts('Q40', { label: 'GitHub', parents: [] }),
+    facts('Q95', { label: 'Google' }), facts('Q100', { label: 'Microsoft' }),
+    facts('Q50', { label: 'Known bot', roles: ['discovered'] }), facts('Q51', { label: 'New bot', description: 'a chatbot', roles: ['discovered'] }),
+    );
+  const report = buildReport(previous, next, [
+    { key: 'gs:ten', label: 'Ten', qid: 'Q10', match: 'exactMatch', homepages: [], providerQid: 'Q2' },
+    { key: 'gs:gemini', label: 'Gemini', qid: 'Q11', match: 'exactMatch', homepages: ['https://deepmind.google/gemini'], providerQid: 'Q95' },
+    { key: 'gs:copilot', label: 'Copilot', qid: 'Q12', match: 'exactMatch', homepages: [], providerQid: 'Q100' },
+    { key: 'gs:merged', label: 'Merged', qid: 'Q13', match: 'exactMatch', homepages: [] },
+    { key: 'gs:gone', label: 'Gone', qid: 'Q14', match: 'closeMatch', homepages: [] },
+  ]);
+  const kinds = report.findings.map(finding => `${finding.term}:${finding.kind}`).sort();
+  assert.deepEqual(kinds, ['gs:copilot:developer-mismatch', 'gs:gemini:website-mismatch', 'gs:gone:missing', 'gs:merged:redirected',
+    'gs:ten:label', 'gs:ten:website']);
+  // Gemini's developer is a subsidiary of Google, so the developer check passes for it.
+  assert.ok(!kinds.includes('gs:gemini:developer-mismatch'));
+  assert.deepEqual(report.candidates.map(candidate => [candidate.qid, candidate.isNew]), [['Q51', true], ['Q50', false]]);
+  const text = reportText(report, '2026-11-27T00:00:00Z', false);
+  assert.match(text, /dry run/); assert.match(text, /New bot \(Q51\): a chatbot/); assert.doesNotMatch(text, /Known bot/);
+});
+
+test('linkedTerms finds Wikidata links, providers to discover from, and each system\'s provider', () => {
+  const link = (qid: string, match = 'exactMatch') => ({ uri: `${E}${qid}`, match });
+  const terms = [
+    { id: 'a', scheme: 'generative-systems', slug: 'anthropic', label: 'Anthropic', status: 'active', depth: 0, broader: [], links: [link('Q116758847')] },
+    { id: 'b', scheme: 'generative-systems', slug: 'claude-code', label: 'Claude Code', status: 'active', depth: 1, broader: ['a'],
+      links: [link('Q138457287'), { uri: 'https://claude.com/product/claude-code', match: 'homepage' }] },
+    { id: 'c', scheme: 'generative-systems', slug: 'old', label: 'Old', status: 'retired', depth: 1, broader: ['a'], links: [link('Q1')] },
+    { id: 'd', scheme: 'human-work', slug: 'x', label: 'X', status: 'active', depth: 0, broader: [], links: [link('Q2', 'relatedMatch')] },
+  ];
+  const { linked, providers } = linkedTerms(terms, ['generative-systems']);
+  assert.deepEqual(providers, ['Q116758847']);
+  assert.deepEqual(linked.map(term => term.key), ['generative-systems:anthropic', 'generative-systems:claude-code', 'human-work:x']);
+  assert.deepEqual(linked[1], { key: 'generative-systems:claude-code', label: 'Claude Code', qid: 'Q138457287', match: 'exactMatch',
+    homepages: ['https://claude.com/product/claude-code'], providerQid: 'Q116758847' });
+  assert.equal(linked[2].providerQid, undefined);
+});
+
+test('homepage and seeAlso links export as foaf:homepage and rdfs:seeAlso and import back', async t => {
+  const turtle = readFileSync(new URL('./fixtures/research.ttl', import.meta.url), 'utf8');
+  const request = { format: 'turtle' as const, sourceScheme: 'https://example.org/scheme', schemeId: 'research', hierarchy: 'tree' as const, language: 'en' };
+  const store = new Store(':memory:'); t.after(() => store.close());
+  store.importScheme(planSkos(store, turtle, request).plan, 0);
+  const child = store.lookup('https://example.org/child');
+  const pages = [{ uri: 'https://example.org/home', match: 'homepage' as const }, { uri: 'https://www.npmjs.com/package/x', match: 'seeAlso' as const }];
+  store.editTerm(child.id, { label: child.label, altLabels: child.altLabels, notations: child.notations, scopeNote: child.scopeNote,
+    status: child.status, relations: child.relations, links: [...child.links, ...pages], expectedChanged: child.changed });
+  const output = await exportSkos(store, 'research');
+  const rdf = parseRdf(output);
+  assert.equal(rdf.countQuads(child.sourceUri!, 'http://xmlns.com/foaf/0.1/homepage', 'https://example.org/home', null), 1);
+  assert.equal(rdf.countQuads(child.sourceUri!, 'http://www.w3.org/2000/01/rdf-schema#seeAlso', 'https://www.npmjs.com/package/x', null), 1);
+  const copy = new Store(':memory:'); t.after(() => copy.close());
+  const { plan, warnings } = planSkos(copy, output, { ...request, schemeId: 'copy' });
+  assert.ok(!warnings.some(warning => /homepage|seeAlso/.test(warning)));
+  copy.importScheme(plan, 0);
+  assert.deepEqual(copy.lookup(child.sourceUri!).links.filter(link => ['homepage', 'seeAlso'].includes(link.match)), pages);
+});
+
+test('proposals still take only SKOS mappings as their source match', async t => {
+  const { proposeTermSchema } = await import('../src/model.js');
+  assert.throws(() => proposeTermSchema.parse({ scheme: 'x', label: 'Y', match: 'homepage' }));
+  t.diagnostic('homepage is a link kind, not a way to match a source concept');
+});
