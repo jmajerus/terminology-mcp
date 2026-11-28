@@ -20,6 +20,7 @@
     "status": "node tools/terminology-status.mjs",
     "scheme:delete": "node dist/cli.js delete",
     "scheme:rename": "node dist/cli.js rename",
+    "wikidata:refresh": "node --import tsx src/wikidata-refresh.ts",
     "test:ui": "playwright test",
     "test:oxigraph": "node --import tsx experiments/oxigraph/run.ts",
     "test:oxigraph-import": "node --import tsx experiments/oxigraph/import.ts"
