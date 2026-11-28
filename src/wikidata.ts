@@ -219,8 +219,8 @@ export function wikidataLookup(config: WikidataConfig | null, fetchImpl: typeof 
 /** What a refresh needs to know about one term that links to Wikidata. */
 export type LinkedTerm = {
   key: string; label: string; qid: string; match: string; homepages: string[];
-  /** The Wikidata item of the term's broader term (its provider), for the developer check. */
-  providerQid?: string;
+  /** The Wikidata items of the term's broader terms (its provider), for the developer check. */
+  providerQids?: string[];
 };
 export type Finding = { kind: string; term?: string; qid: string; message: string };
 export type Report = {
@@ -255,10 +255,10 @@ export function buildReport(previous: Mirror, next: Mirror, terms: LinkedTerm[])
     if (term.match !== 'exactMatch') continue;
     if (term.homepages.length && now.websites.length && !term.homepages.some(page => now.websites.some(site => sameSite(page, site))))
       say('website-mismatch', term.qid, `${term.key}: our homepage link (${term.homepages.join(', ')}) and Wikidata's official website (${now.websites.join(', ')}) disagree.`, term);
-    if (term.providerQid && now.developers.length) {
+    if (term.providerQids?.length && now.developers.length) {
       const makers = new Set(now.developers.flatMap(qid => [qid, ...(next.items.get(qid)?.parents ?? [])]));
-      if (!makers.has(term.providerQid))
-        say('developer-mismatch', term.qid, `${term.key}: Wikidata's developer (${now.developers.map(q => name(next.items.get(q), q)).join(', ')}) is not our provider ${name(next.items.get(term.providerQid), term.providerQid)}, nor a subsidiary of it.`, term);
+      if (!term.providerQids.some(qid => makers.has(qid)))
+        say('developer-mismatch', term.qid, `${term.key}: Wikidata's developer (${now.developers.map(q => name(next.items.get(q), q)).join(', ')}) is not our provider ${term.providerQids.map(q => name(next.items.get(q), q)).join(' or ')}, nor a subsidiary of it.`, term);
     }
   }
   const linkedQids = new Set(terms.flatMap(term => [term.qid, next.items.get(term.qid)?.sameAs ?? term.qid]));

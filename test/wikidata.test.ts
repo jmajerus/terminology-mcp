@@ -92,9 +92,9 @@ test('buildReport flags merges, deletions, changes, cross-check disagreements, a
     facts('Q50', { label: 'Known bot', roles: ['discovered'] }), facts('Q51', { label: 'New bot', description: 'a chatbot', roles: ['discovered'] }),
     );
   const report = buildReport(previous, next, [
-    { key: 'gs:ten', label: 'Ten', qid: 'Q10', match: 'exactMatch', homepages: [], providerQid: 'Q2' },
-    { key: 'gs:gemini', label: 'Gemini', qid: 'Q11', match: 'exactMatch', homepages: ['https://deepmind.google/gemini'], providerQid: 'Q95' },
-    { key: 'gs:copilot', label: 'Copilot', qid: 'Q12', match: 'exactMatch', homepages: [], providerQid: 'Q100' },
+    { key: 'gs:ten', label: 'Ten', qid: 'Q10', match: 'exactMatch', homepages: [], providerQids: ['Q2'] },
+    { key: 'gs:gemini', label: 'Gemini', qid: 'Q11', match: 'exactMatch', homepages: ['https://deepmind.google/gemini'], providerQids: ['Q95'] },
+    { key: 'gs:copilot', label: 'Copilot', qid: 'Q12', match: 'exactMatch', homepages: [], providerQids: ['Q100'] },
     { key: 'gs:merged', label: 'Merged', qid: 'Q13', match: 'exactMatch', homepages: [] },
     { key: 'gs:gone', label: 'Gone', qid: 'Q14', match: 'closeMatch', homepages: [] },
   ]);
@@ -121,8 +121,8 @@ test('linkedTerms finds Wikidata links, providers to discover from, and each sys
   assert.deepEqual(providers, ['Q116758847']);
   assert.deepEqual(linked.map(term => term.key), ['generative-systems:anthropic', 'generative-systems:claude-code', 'human-work:x']);
   assert.deepEqual(linked[1], { key: 'generative-systems:claude-code', label: 'Claude Code', qid: 'Q138457287', match: 'exactMatch',
-    homepages: ['https://claude.com/product/claude-code'], providerQid: 'Q116758847' });
-  assert.equal(linked[2].providerQid, undefined);
+    homepages: ['https://claude.com/product/claude-code'], providerQids: ['Q116758847'] });
+  assert.equal(linked[2].providerQids, undefined);
 });
 
 test('homepage and seeAlso links export as foaf:homepage and rdfs:seeAlso and import back', async t => {
@@ -149,4 +149,39 @@ test('proposals still take only SKOS mappings as their source match', async t =>
   const { proposeTermSchema } = await import('../src/model.js');
   assert.throws(() => proposeTermSchema.parse({ scheme: 'x', label: 'Y', match: 'homepage' }));
   t.diagnostic('homepage is a link kind, not a way to match a source concept');
+});
+
+test('OWL imports keep homepage and seeAlso links', t => {
+  const turtle = `@prefix owl: <http://www.w3.org/2002/07/owl#>. @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
+    @prefix foaf: <http://xmlns.com/foaf/0.1/>. @prefix x: <https://example.org/ns/>.
+    x:A a owl:Class; rdfs:label "A"; foaf:homepage <https://a.example/>; rdfs:seeAlso <https://github.com/a/a>.`;
+  const store = new Store(':memory:'); t.after(() => store.close());
+  const { plan, warnings } = planSkos(store, turtle, { format: 'turtle', sourceScheme: 'https://example.org/ns/', schemeId: 'ns',
+    hierarchy: 'auto', language: 'en' });
+  assert.ok(!warnings.some(warning => /homepage|seeAlso/.test(warning)));
+  store.importScheme(plan, 0);
+  assert.deepEqual(store.lookup('https://example.org/ns/A').links, [
+    { uri: 'https://a.example/', match: 'homepage' }, { uri: 'https://github.com/a/a', match: 'seeAlso' }]);
+});
+
+test('linkedTerms takes every Wikidata link on active terms, and none from provisional ones', () => {
+  const link = (qid: string, match = 'exactMatch') => ({ uri: `${E}${qid}`, match });
+  const terms = [
+    { id: 'p', scheme: 'gs', slug: 'maker', label: 'Maker', status: 'active', depth: 0, broader: [], links: [link('Q1'), link('Q2', 'closeMatch')] },
+    { id: 's', scheme: 'gs', slug: 'tool', label: 'Tool', status: 'active', depth: 1, broader: ['p'], links: [link('Q10'), link('Q11', 'relatedMatch'), link('Q10', 'closeMatch')] },
+    { id: 'q', scheme: 'gs', slug: 'maybe', label: 'Maybe', status: 'provisional', depth: 0, broader: [], links: [link('Q99')] },
+    { id: 'r', scheme: 'gs', slug: 'under', label: 'Under', status: 'active', depth: 1, broader: ['q'], links: [link('Q20')] },
+  ];
+  const { linked, providers } = linkedTerms(terms, ['gs']);
+  assert.deepEqual(providers, ['Q1', 'Q2']);
+  assert.deepEqual(linked.map(term => `${term.key}=${term.qid}`), ['gs:maker=Q1', 'gs:maker=Q2', 'gs:tool=Q10', 'gs:tool=Q11', 'gs:under=Q20']);
+  assert.deepEqual(linked[2].providerQids, ['Q1', 'Q2']);
+  // A provisional provider is no provider yet.
+  assert.equal(linked[4].providerQids, undefined);
+});
+
+test('the developer check passes when any of the provider\'s items made it', () => {
+  const next = mirror(facts('Q10', { label: 'Tool', developers: ['Q2'], roles: ['linked'] }), facts('Q2', { label: 'Maker Inc.' }));
+  const report = buildReport(mirror(), next, [{ key: 'gs:tool', label: 'Tool', qid: 'Q10', match: 'exactMatch', homepages: [], providerQids: ['Q1', 'Q2'] }]);
+  assert.deepEqual(report.findings, []);
 });
