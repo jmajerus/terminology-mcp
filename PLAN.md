@@ -426,6 +426,12 @@ whole tree and the changelog instead.
     as evidence, over the LAN, once a person has reviewed it. Each lands
     provisional; John confirms or merges it in the editor, and may still
     add systems by hand.
+  - **Two kinds, as collections** (2026-11-28): "system" covers chat
+    assistants (a person converses and copies output out) and agent
+    harnesses (it acts in a workspace). They are explicit collections,
+    `chat-assistants` and `agent-harnesses`, not tree levels, so systems
+    stay at depth 1 and consumers are unaffected; a system can be in both
+    (Cursor, Copilot).
   - **Raw client ids stay out**: the ids clients report on connecting
     (`cursor-vscode`) map to systems in provenance-mcp, not as alternative
     labels here, which would let written credits match them. Alternative
