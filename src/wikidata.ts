@@ -46,7 +46,10 @@ export const DISCOVERY_TYPES: Record<string, string> = {
 
 export type Role = 'linked' | 'discovered' | 'developer';
 export type Facts = {
-  qid: string; label?: string; description?: string; aliases: string[]; types: string[]; developers: string[];
+  qid: string; label?: string;
+  /** Set when Wikidata has no English label and the label is its language-neutral one ("mul"), used for names. */
+  labelLanguage?: 'mul';
+  description?: string; aliases: string[]; types: string[]; developers: string[];
   websites: string[]; inception?: string; parents: string[]; sameAs?: string; roles: Role[];
 };
 export type Mirror = { refreshed?: string; items: Map<string, Facts> };
@@ -62,7 +65,10 @@ const assertGraph = (graph: string) => { if (/[<>\s"{}|^`\\]/.test(graph)) throw
 const empty = (qid: string): Facts => ({ qid, aliases: [], types: [], developers: [], websites: [], parents: [], roles: [] });
 const add = (list: string[], value: string) => { if (!list.includes(value)) list.push(value); };
 
-/** Folds mirror or Wikidata triples into facts per item. Values in other languages are ignored. */
+/**
+ * Folds mirror or Wikidata triples into facts per item. Text is English, except that a label or alias may be
+ * Wikidata's language-neutral "mul" one, which many product names now have instead; an English label wins.
+ */
 export function factsFrom(quads: Quad[]): Mirror {
   const items = new Map<string, Facts>();
   let refreshed: string | undefined;
@@ -77,10 +83,12 @@ export function factsFrom(quads: Quad[]): Mirror {
     const facts = item(q.subject.value);
     if (!facts) continue;
     const p = q.predicate.value, o = q.object, english = o.termType === 'Literal' && (!o.language || o.language === 'en');
+    const neutral = o.termType === 'Literal' && o.language === 'mul';
     const target = o.termType === 'NamedNode' ? qidOf(o.value) : null;
-    if (p === RDFS_LABEL && english) facts.label = o.value;
+    if (p === RDFS_LABEL && english) { facts.label = o.value; delete facts.labelLanguage; }
+    else if (p === RDFS_LABEL && neutral && (facts.label === undefined || facts.labelLanguage)) { facts.label = o.value; facts.labelLanguage = 'mul'; }
     else if (p === SCHEMA_DESCRIPTION && english) facts.description = o.value;
-    else if (p === SKOS_ALT && english) add(facts.aliases, o.value);
+    else if (p === SKOS_ALT && (english || neutral)) add(facts.aliases, o.value);
     else if (p === OWL_SAME_AS && target) facts.sameAs = target;
     else if (p === ROLE && ['linked', 'discovered', 'developer'].includes(o.value)) { if (!facts.roles.includes(o.value as Role)) facts.roles.push(o.value as Role); }
     else if (p === WDT + PROPS.types && target) add(facts.types, target);
@@ -93,8 +101,17 @@ export function factsFrom(quads: Quad[]): Mirror {
   return { refreshed, items };
 }
 
+/**
+ * Parses N-Triples. Wikidata's query service escapes characters outside the Basic Multilingual Plane (an emoji in a
+ * label, say) as UTF-16 surrogate pairs, \uD83C\uDF0C, which N-Triples doesn't allow; they are decoded first, and a
+ * lone surrogate becomes U+FFFD.
+ */
 export function parseTriples(text: string): Quad[] {
-  return new Parser({ format: 'N-Triples' }).parse(text);
+  // An escaped backslash (\\) is matched first and kept, so text that merely reads "\uD83C" is left alone.
+  const decoded = text.replace(/\\\\|\\u(d[89ab][0-9a-f]{2})\\u(d[c-f][0-9a-f]{2})|\\ud[89a-f][0-9a-f]{2}/gi,
+    (match: string, high?: string, low?: string) => match === '\\\\' ? match
+      : high && low ? String.fromCharCode(parseInt(high, 16), parseInt(low, 16)) : '\\uFFFD');
+  return new Parser({ format: 'N-Triples' }).parse(decoded);
 }
 
 const literal = (value: string, suffix = '') => `${JSON.stringify(value)}${suffix}`;
@@ -104,7 +121,7 @@ export function mirrorTriples(mirror: Mirror): string {
   for (const facts of [...mirror.items.values()].sort((a, b) => a.qid.localeCompare(b.qid))) {
     const s = `<${entity(facts.qid)}>`, wdt = (prop: string) => `<${WDT}${prop}>`;
     const line = (p: string, o: string) => lines.push(`${s} ${p} ${o} .`);
-    if (facts.label !== undefined) line(`<${RDFS_LABEL}>`, literal(facts.label, '@en'));
+    if (facts.label !== undefined) line(`<${RDFS_LABEL}>`, literal(facts.label, `@${facts.labelLanguage ?? 'en'}`));
     if (facts.description !== undefined) line(`<${SCHEMA_DESCRIPTION}>`, literal(facts.description, '@en'));
     facts.aliases.forEach(alias => line(`<${SKOS_ALT}>`, literal(alias, '@en')));
     if (facts.sameAs) line(`<${OWL_SAME_AS}>`, `<${entity(facts.sameAs)}>`);
@@ -131,9 +148,9 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
 CONSTRUCT { ?item ?p ?o } WHERE {
   VALUES ?item { ${values} }
-  { ?item rdfs:label ?o FILTER(LANG(?o) = "en") BIND(rdfs:label AS ?p) }
+  { ?item rdfs:label ?o FILTER(LANG(?o) IN ("en", "mul")) BIND(rdfs:label AS ?p) }
   UNION { ?item schema:description ?o FILTER(LANG(?o) = "en") BIND(schema:description AS ?p) }
-  UNION { ?item skos:altLabel ?o FILTER(LANG(?o) = "en") BIND(skos:altLabel AS ?p) }
+  UNION { ?item skos:altLabel ?o FILTER(LANG(?o) IN ("en", "mul")) BIND(skos:altLabel AS ?p) }
   UNION { ?item owl:sameAs ?o BIND(owl:sameAs AS ?p) }
   UNION { VALUES ?p { ${props} } ?item ?p ?o }
 }`;
