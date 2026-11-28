@@ -330,7 +330,11 @@ whole tree and the changelog instead.
 4. Editor page 2 (concept sets). *Done*, plus the concept-graph page.
 5. Subscribers: cursors, usage intake, impact on pending changes. *Cursors
    done*: consumers report progress and holds, and the editor shows what is
-   pending for each. Usage intake and impact counts to come.
+   pending for each. Usage intake and impact counts to come. Also to come:
+   accept Cloudflare Access service tokens (their assertions carry no
+   subject, so writes refuse them today), so that a consumer's Worker can
+   report progress and propose terms without a person, e.g. provenance-mcp
+   proposing a newly seen AI client to `generative-systems`.
 6. MCP surface and proposals. *Read tools and `propose_term` done*;
    `propose_change` to come.
 7. Gates and holds.
@@ -391,6 +395,38 @@ whole tree and the changelog instead.
     merges or retires it from the changes tray.
   - **Player copy:** Concept Clusters keeps its category editor, narrowed
     to player copy (`info` texts, wiki links).
+
+- *Generative systems are a scheme here; models are not* (2026-11-24,
+  revised 2026-11-27). Contributor provenance in Concept Clusters,
+  iasp-build, iasp-mcp and provenance-mcp shares one source for systems.
+  - **`generative-systems`**: a tree with providers as top terms (never
+    matched as contributors) and systems at depth 1. A system's slug is
+    Concept Clusters' client id. The scheme description holds the matching
+    rules.
+  - **Models come from models.dev**, not from here: ids qualified by
+    provider as models.dev writes them (`anthropic/claude-opus-5-5`).
+    John doesn't want to keep a model list that others already maintain.
+    The `generative-models` scheme (81 terms, seeded 2026-11-24 from
+    Concept Clusters' D1) was deleted on 2026-11-27, before any consumer
+    used it.
+  - **Wikidata links, not identifiers**: systems and providers link to
+    Wikidata entities (`http://www.wikidata.org/entity/Q…`) by
+    `exactMatch`, or `closeMatch` where the item is broader (Claude, Zhipu
+    AI for Z.ai, Anysphere for the Cursor provider). Gemini CLI, Muse and
+    Muse Code have no item yet. Slugs stay the identifiers, and nothing
+    calls Wikidata live.
+  - **Kept simple**: no `urn:` or id.linkcite.org identifiers for this
+    scheme; nothing about AI systems or models goes under id.linkcite.org.
+  - **Provenance lives elsewhere**: client check-ins from the MCP Portal, the
+    sightings queue, resolving contributor names, and stamps belong to
+    provenance-mcp, which follows this scheme and proposes new systems
+    (needs service tokens, step 5). This server keeps the vocabulary only.
+  - **Followers**: Concept Clusters' client list is to follow the scheme;
+    iasp-build vendors a snapshot at release.
+  - **To come**: official-page and package links on systems and providers
+    (vendor-controlled corroboration), and a scoped Wikidata mirror on the
+    LAN SPARQL store whose refresh flags merged items, label changes and
+    disagreements with those links.
 
 ## Open questions
 
