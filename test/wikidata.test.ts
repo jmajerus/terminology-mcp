@@ -7,7 +7,7 @@ import {
   buildReport, discoveryQuery, factsFrom, factsQuery, itemFrom, lookupQuery, mirrorTriples, parseTriples, qidOf, reportText,
   sameSite, wikidataConfig, wikidataLookup, type Facts, type Mirror,
 } from '../src/wikidata.js';
-import { linkedTerms } from '../src/wikidata-refresh.js';
+import { linkedTerms, parsedAnswer } from '../src/wikidata-refresh.js';
 
 const E = 'http://www.wikidata.org/entity/';
 const facts = (qid: string, extra: Partial<Facts> = {}): Facts =>
@@ -219,4 +219,15 @@ test('parseTriples decodes the surrogate-pair escapes Wikidata sends for emoji',
   assert.equal(parseTriples(`<${E}Q4> <${L}> "\\\\\\uD83C\\uDF0C"@en .\n`)[0].object.value, '\\🌌');
   const emoji = factsFrom(quads).items.get('Q1')!;
   assert.deepEqual(factsFrom(parseTriples(mirrorTriples({ items: new Map([['Q1', emoji]]) }))).items.get('Q1'), emoji);
+});
+
+test('parsedAnswer fetches again when an answer is cut off, and gives up after the last try', async () => {
+  const answers = ['<http://www.wikidata.org/entity/Q1> <http://www.w3.org/2004/02/skos/core#a', `<${E}Q1> <http://www.w3.org/2000/01/rdf-schema#label> "Whole"@en .\n`];
+  const waits: number[] = [];
+  const result = await parsedAnswer(async () => answers.shift()!, text => factsFrom(parseTriples(text)), 3, async attempt => { waits.push(attempt); });
+  assert.equal(result.items.get('Q1')!.label, 'Whole');
+  assert.deepEqual(waits, [1]);
+  let fetches = 0;
+  await assert.rejects(parsedAnswer(async () => { fetches++; return '{"cut'; }, JSON.parse, 3, async () => {}), /could not be read after 3 tries/);
+  assert.equal(fetches, 3);
 });
