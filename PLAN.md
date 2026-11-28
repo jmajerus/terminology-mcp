@@ -432,6 +432,12 @@ whole tree and the changelog instead.
     `chat-assistants` and `agent-harnesses`, not tree levels, so systems
     stay at depth 1 and consumers are unaffected; a system can be in both
     (Cursor, Copilot).
+  - **Provider-bound, not model lists** (2026-11-28): which models each
+    system offers changes monthly and is open-ended for bring-your-own-key
+    systems, so it isn't kept. A third collection, `provider-bound`, lists
+    the systems that officially run only their provider's models (9 of 21,
+    checked against docs or source). provenance-mcp may warn, not reject,
+    when such a system is credited with another maker's model.
   - **Raw client ids stay out**: the ids clients report on connecting
     (`cursor-vscode`) map to systems in provenance-mcp, not as alternative
     labels here, which would let written credits match them. Alternative
