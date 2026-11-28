@@ -421,9 +421,11 @@ whole tree and the changelog instead.
     sightings queue, resolving contributor names, and stamps belong to
     provenance-mcp, which follows this scheme over the LAN. This server
     keeps the vocabulary only.
-  - **Additions by hand** (2026-11-28): new systems are rare and the AI
-    user's call, so John adds them in the editor. Proposals stay closed
-    (`proposalSource` required), and provenance-mcp proposes nothing.
+  - **Proposals from reviewed sightings** (2026-11-28): `proposalSource` is
+    optional, so provenance-mcp can propose a new system with its sighting
+    as evidence, over the LAN, once a person has reviewed it. Each lands
+    provisional; John confirms or merges it in the editor, and may still
+    add systems by hand.
   - **Raw client ids stay out**: the ids clients report on connecting
     (`cursor-vscode`) map to systems in provenance-mcp, not as alternative
     labels here, which would let written credits match them. Alternative
