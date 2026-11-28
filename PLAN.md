@@ -333,8 +333,8 @@ whole tree and the changelog instead.
    pending for each. Usage intake and impact counts to come. Also to come:
    accept Cloudflare Access service tokens (their assertions carry no
    subject, so writes refuse them today), so that a consumer's Worker can
-   report progress and propose terms without a person, e.g. provenance-mcp
-   proposing a newly seen AI client to `generative-systems`.
+   report progress and propose terms without a person, e.g. Concept
+   Clusters' Worker reporting progress on `cc-subjects`.
 6. MCP surface and proposals. *Read tools and `propose_term` done*;
    `propose_change` to come.
 7. Gates and holds.
@@ -419,8 +419,15 @@ whole tree and the changelog instead.
     scheme; nothing about AI systems or models goes under id.linkcite.org.
   - **Provenance lives elsewhere**: client check-ins from the MCP Portal, the
     sightings queue, resolving contributor names, and stamps belong to
-    provenance-mcp, which follows this scheme and proposes new systems
-    (needs service tokens, step 5). This server keeps the vocabulary only.
+    provenance-mcp, which follows this scheme over the LAN. This server
+    keeps the vocabulary only.
+  - **Additions by hand** (2026-11-28): new systems are rare and the AI
+    user's call, so John adds them in the editor. Proposals stay closed
+    (`proposalSource` required), and provenance-mcp proposes nothing.
+  - **Raw client ids stay out**: the ids clients report on connecting
+    (`cursor-vscode`) map to systems in provenance-mcp, not as alternative
+    labels here, which would let written credits match them. Alternative
+    labels are names authors write.
   - **Followers**: Concept Clusters' client list is to follow the scheme;
     iasp-build vendors a snapshot at release.
   - **To come**: official-page and package links on systems and providers
