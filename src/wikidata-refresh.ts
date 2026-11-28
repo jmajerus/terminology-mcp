@@ -20,22 +20,31 @@ const MAPPINGS = ['exactMatch', 'closeMatch', 'broadMatch', 'narrowMatch', 'rela
 const BATCH = 100;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-/** The terms that link to Wikidata, and the providers discovery starts from. Retired terms are left out. */
+/**
+ * Every Wikidata link on an active term (one entry per term and item), and the providers discovery starts from.
+ * Provisional terms are left out until the owner confirms them, so an unreviewed proposal can't steer the mirror.
+ */
 export function linkedTerms(terms: StateTerm[], discover: string[]) {
   const byId = new Map(terms.map(term => [term.id, term]));
-  const wikidataLink = (term: StateTerm, matches = MAPPINGS) => term.links.find(link => matches.includes(link.match) && qidOf(link.uri));
+  const wikidataLinks = (term: StateTerm, matches = MAPPINGS) => term.links.filter(link => matches.includes(link.match) && qidOf(link.uri));
   const linked: LinkedTerm[] = [], providers = new Set<string>();
   for (const term of terms) {
-    if (term.status === 'retired') continue;
-    const link = wikidataLink(term);
-    if (!link) continue;
-    const qid = qidOf(link.uri)!;
-    const parent = term.broader.map(id => byId.get(id)).find(Boolean);
-    const parentLink = parent && wikidataLink(parent, ['exactMatch', 'closeMatch']);
-    linked.push({ key: `${term.scheme}:${term.slug}`, label: term.label, qid, match: link.match,
-      homepages: term.links.filter(other => other.match === 'homepage').map(other => other.uri),
-      ...(discover.includes(term.scheme) && term.depth > 0 && parentLink ? { providerQid: qidOf(parentLink.uri)! } : {}) });
-    if (discover.includes(term.scheme) && term.depth === 0 && ['exactMatch', 'closeMatch'].includes(link.match)) providers.add(qid);
+    if (term.status !== 'active') continue;
+    const parents = term.broader.map(id => byId.get(id)).filter((parent): parent is StateTerm => parent?.status === 'active');
+    const providerQids = discover.includes(term.scheme) && term.depth > 0
+      ? [...new Set(parents.flatMap(parent => wikidataLinks(parent, ['exactMatch', 'closeMatch']).map(link => qidOf(link.uri)!)))].sort() : [];
+    const homepages = term.links.filter(other => other.match === 'homepage').map(other => other.uri);
+    // One entry per item, under its strongest mapping (MAPPINGS runs strongest first), so a related match listed
+    // before an exact one to the same item doesn't hide the exact one from discovery or the cross-checks.
+    const seen = new Set<string>();
+    const strongestFirst = wikidataLinks(term).sort((a, b) => MAPPINGS.indexOf(a.match) - MAPPINGS.indexOf(b.match));
+    for (const link of strongestFirst) {
+      const qid = qidOf(link.uri)!;
+      if (seen.has(qid)) continue;
+      seen.add(qid);
+      linked.push({ key: `${term.scheme}:${term.slug}`, label: term.label, qid, match: link.match, homepages, ...(providerQids.length ? { providerQids } : {}) });
+      if (discover.includes(term.scheme) && term.depth === 0 && ['exactMatch', 'closeMatch'].includes(link.match)) providers.add(qid);
+    }
   }
   return { linked, providers: [...providers].sort() };
 }

@@ -16,7 +16,8 @@ named graph, `urn:wikidata:graph:mirror`, on the shared LAN Oxigraph
 link's label and description, as they do for WordNet.
 
 The graph holds:
-- every Wikidata item any active term links to, in any scheme;
+- every Wikidata item any active term links to, in any scheme (provisional
+  terms wait until they are confirmed);
 - AI products discovered from our providers (below);
 - the developers of both, with their parent organisations.
 

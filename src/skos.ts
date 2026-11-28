@@ -139,7 +139,8 @@ export function owlAsSkos(rdf: RdfStore): { rdf: RdfStore; warnings: string[] } 
     warnings.push(`The ontology has no label, so the scheme is called “${name}” unless you give it a name.`);
   }
   const used = new Set([RDF + 'type', RDFS + 'subClassOf', RDFS + 'label', RDFS + 'comment', SKOS + 'prefLabel', SKOS + 'altLabel',
-    SKOS + 'definition', SKOS + 'scopeNote', SKOS + 'notation', OBO_DEFINITION, ...OBO_SYNONYMS, ...matches.map(match => SKOS + match)]);
+    SKOS + 'definition', SKOS + 'scopeNote', SKOS + 'notation', OBO_DEFINITION, ...OBO_SYNONYMS, ...matches.map(match => SKOS + match),
+    ...pageLinks.map(([, predicate]) => predicate)]);
   let restrictions = 0, outside = 0, unlabelled = 0, extraNotes = 0;
   const omitted = new Set<string>();
   for (const iri of classes) {
@@ -166,7 +167,8 @@ export function owlAsSkos(rdf: RdfStore): { rdf: RdfStore; warnings: string[] } 
       else if (members.has(parent.value)) out.addQuad(c, nn(SKOS + 'broader'), parent);
       else if (parent.value !== OWL + 'Thing') outside++;
     }
-    for (const match of matches) rdf.getObjects(c, nn(SKOS + match), null).forEach(v => out.addQuad(c, nn(SKOS + match), v));
+    for (const predicate of [...matches.map(match => SKOS + match), ...pageLinks.map(([, p]) => p)])
+      rdf.getObjects(c, nn(predicate), null).forEach(v => out.addQuad(c, nn(predicate), v));
     rdf.getObjects(c, nn(SKOS + 'notation'), null).forEach(v => out.addQuad(c, nn(SKOS + 'notation'), v));
     for (const q of rdf.getQuads(c, null, null, null)) if (!used.has(q.predicate.value)) omitted.add(q.predicate.value);
   }
