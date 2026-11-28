@@ -193,3 +193,26 @@ test('linkedTerms keeps an item\'s strongest mapping, whatever order the links a
   assert.deepEqual(providers, ['Q1']);
   assert.deepEqual(linked.map(term => [term.qid, term.match]), [['Q1', 'exactMatch']]);
 });
+
+test('a language-neutral (mul) label stands in when there is no English one, and an English label wins', () => {
+  const L = 'http://www.w3.org/2000/01/rdf-schema#label', A = 'http://www.w3.org/2004/02/skos/core#altLabel';
+  const neutral = factsFrom(parseTriples(`<${E}Q1> <${L}> "DeepSeek Harness"@mul .\n<${E}Q1> <${A}> "DSH"@mul .\n`)).items.get('Q1')!;
+  assert.equal(neutral.label, 'DeepSeek Harness'); assert.equal(neutral.labelLanguage, 'mul'); assert.deepEqual(neutral.aliases, ['DSH']);
+  for (const order of [[`"Neutral"@mul`, `"English"@en`], [`"English"@en`, `"Neutral"@mul`]]) {
+    const both = factsFrom(parseTriples(order.map(o => `<${E}Q2> <${L}> ${o} .`).join('\n') + '\n')).items.get('Q2')!;
+    assert.equal(both.label, 'English'); assert.equal(both.labelLanguage, undefined);
+  }
+  // The mirror keeps the label's language, so it reads back the same.
+  const back = factsFrom(parseTriples(mirrorTriples({ items: new Map([['Q1', neutral]]) }))).items.get('Q1')!;
+  assert.deepEqual(back, neutral);
+  assert.match(factsQuery(['Q1']), /IN \("en", "mul"\)/);
+});
+
+test('parseTriples decodes the surrogate-pair escapes Wikidata sends for emoji', () => {
+  const L = 'http://www.w3.org/2000/01/rdf-schema#label';
+  const quads = parseTriples(`<${E}Q1> <${L}> "\\uD83C\\uDF0C"@mul .\n<${E}Q2> <${L}> "a\\uD83Cb"@en .\n`);
+  assert.equal(quads[0].object.value, '🌌');
+  assert.equal(quads[1].object.value, 'a�b');
+  const emoji = factsFrom(quads).items.get('Q1')!;
+  assert.deepEqual(factsFrom(parseTriples(mirrorTriples({ items: new Map([['Q1', emoji]]) }))).items.get('Q1'), emoji);
+});
