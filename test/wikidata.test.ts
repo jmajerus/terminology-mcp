@@ -185,3 +185,11 @@ test('the developer check passes when any of the provider\'s items made it', () 
   const report = buildReport(mirror(), next, [{ key: 'gs:tool', label: 'Tool', qid: 'Q10', match: 'exactMatch', homepages: [], providerQids: ['Q1', 'Q2'] }]);
   assert.deepEqual(report.findings, []);
 });
+
+test('linkedTerms keeps an item\'s strongest mapping, whatever order the links are in', () => {
+  const terms = [{ id: 'p', scheme: 'gs', slug: 'maker', label: 'Maker', status: 'active', depth: 0, broader: [],
+    links: [{ uri: `${E}Q1`, match: 'relatedMatch' }, { uri: `${E}Q1`, match: 'exactMatch' }] }];
+  const { linked, providers } = linkedTerms(terms, ['gs']);
+  assert.deepEqual(providers, ['Q1']);
+  assert.deepEqual(linked.map(term => [term.qid, term.match]), [['Q1', 'exactMatch']]);
+});

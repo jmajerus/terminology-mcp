@@ -34,8 +34,11 @@ export function linkedTerms(terms: StateTerm[], discover: string[]) {
     const providerQids = discover.includes(term.scheme) && term.depth > 0
       ? [...new Set(parents.flatMap(parent => wikidataLinks(parent, ['exactMatch', 'closeMatch']).map(link => qidOf(link.uri)!)))].sort() : [];
     const homepages = term.links.filter(other => other.match === 'homepage').map(other => other.uri);
+    // One entry per item, under its strongest mapping (MAPPINGS runs strongest first), so a related match listed
+    // before an exact one to the same item doesn't hide the exact one from discovery or the cross-checks.
     const seen = new Set<string>();
-    for (const link of wikidataLinks(term)) {
+    const strongestFirst = wikidataLinks(term).sort((a, b) => MAPPINGS.indexOf(a.match) - MAPPINGS.indexOf(b.match));
+    for (const link of strongestFirst) {
       const qid = qidOf(link.uri)!;
       if (seen.has(qid)) continue;
       seen.add(qid);
