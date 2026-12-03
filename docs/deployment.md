@@ -58,9 +58,10 @@ changing their ids; each term keeps its former IRI as an alias, so it still
 resolves. Subscribers see a `scheme-changed` change and one `updated` change
 whose snapshots carry the new `sourceUri`s, neither marked breaking.
 
-`node tools/export_skos.mjs <scheme> <out.ttl> [--version-info 0.1]` writes a
-scheme's Turtle, from the LAN deployment's REST export, for another repository
-to consume.
+`node tools/export_skos.mjs <scheme> <out.ttl> [--version-info 0.1] [--append extra.ttl]`
+writes a scheme's Turtle, from the LAN deployment's REST export, for another
+repository to consume. `--append` adds hand-written statements the store doesn't
+model, such as `vocabularies/iasp-extra.ttl`'s notation datatype.
 
 Don't run `npm run scheme:delete` with the system `node`: better-sqlite3 is
 built for the deployment's runtime, and another Node.js version can crash on

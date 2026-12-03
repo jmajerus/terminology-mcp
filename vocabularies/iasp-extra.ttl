@@ -1,0 +1,7 @@
+# Appended to iasp.ttl by: node tools/export_skos.mjs iasp vocabularies/iasp.ttl --version-info 0.1 --append vocabularies/iasp-extra.ttl
+# Statements the store does not model.
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
+
+<https://id.linkcite.org/iasp/datatypes/pandoc-class> a rdfs:Datatype;
+    rdfs:label "Pandoc class token";
+    rdfs:comment "The class name an author writes in a Pandoc fenced div or heading attribute to apply this term, e.g. note or insight.major.".
