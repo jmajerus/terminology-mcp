@@ -4,4 +4,4 @@
 
 <https://id.linkcite.org/iasp/datatypes/class-token> a rdfs:Datatype;
     rdfs:label "IASP class token";
-    rdfs:comment "The class name an author writes on a block or heading to apply this term, e.g. in a Pandoc fenced div (::: note.insight) or an HTML class attribute.".
+    rdfs:comment "The class name an author writes to apply one IASP term, e.g. insight. A block takes as many as apply, each written separately: in a Pandoc fenced div {.note .insight}, in an HTML class attribute class=\"note insight\".".

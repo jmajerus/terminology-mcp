@@ -651,30 +651,30 @@
     term:kind "profile";
     dct:description "IASP Core delivery roles in the order Semantic Vocabulary §6 lists them: framing, structural divisions from largest to smallest, connective and parallel text, then ancillary material.";
     skos:member <https://id.linkcite.org/iasp/front-matter>, <https://id.linkcite.org/iasp/series>, <https://id.linkcite.org/iasp/part>, <https://id.linkcite.org/iasp/chapter>, <https://id.linkcite.org/iasp/section>, <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>, <https://id.linkcite.org/iasp/footnote>, <https://id.linkcite.org/iasp/endnotes>, <https://id.linkcite.org/iasp/appendix>;
-    skos:memberList _:n3-24.
-_:n3-24 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-25.
-_:n3-25 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-26.
-_:n3-26 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-27.
-_:n3-27 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-28.
-_:n3-28 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-29.
-_:n3-29 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-30.
-_:n3-30 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-31.
-_:n3-31 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-32.
-_:n3-32 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-33.
-_:n3-33 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-34.
-_:n3-34 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-35.
-_:n3-35 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
+    skos:memberList _:n3-36.
+_:n3-36 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-37.
+_:n3-37 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-38.
+_:n3-38 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-39.
+_:n3-39 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-40.
+_:n3-40 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-41.
+_:n3-41 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-42.
+_:n3-42 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-43.
+_:n3-43 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-44.
+_:n3-44 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-45.
+_:n3-45 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-46.
+_:n3-46 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-47.
+_:n3-47 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
     <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
 <https://id.linkcite.org/iasp/collections/core> a skos:Collection;
     skos:prefLabel "IASP Core";
@@ -701,4 +701,4 @@ _:n3-35 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.
 
 <https://id.linkcite.org/iasp/datatypes/class-token> a rdfs:Datatype;
     rdfs:label "IASP class token";
-    rdfs:comment "The class name an author writes on a block or heading to apply this term, e.g. in a Pandoc fenced div (::: note.insight) or an HTML class attribute.".
+    rdfs:comment "The class name an author writes to apply one IASP term, e.g. insight. A block takes as many as apply, each written separately: in a Pandoc fenced div {.note .insight}, in an HTML class attribute class=\"note insight\".".
