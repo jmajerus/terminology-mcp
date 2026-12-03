@@ -2,7 +2,7 @@ import Database from 'better-sqlite3';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { createTermSchema, editTermSchema, schemeSchema, operationSchema, importPlanSchema, uniqueNotations, DomainError,
+import { createTermSchema, editTermSchema, schemeSchema, rebaseSchemeSchema, iriSchema, operationSchema, importPlanSchema, uniqueNotations, DomainError,
   conceptSetSchema, pathLabel as slug, slugify, slugSchema, proposeTermSchema, schemeSettingsSchema, progressSchema, termIri,
   type ConceptSet, type Scheme, type Term, type TermView, type Change, type Subscriber, type TermSource } from './model.js';
 import { TermKeys, type Resolution } from './keys.js';
@@ -377,6 +377,65 @@ export class Store {
       this.db.prepare('UPDATE schemes SET body = ? WHERE id = ?').run(JSON.stringify(after), id);
       this.db.prepare('INSERT INTO scheme_revisions VALUES (?, ?, ?)').run(id, n, JSON.stringify(after));
       return after;
+    })();
+  }
+  /**
+   * Moves a scheme, its terms and its collections to new IRIs in place, for a scheme that gets permanent IRIs.
+   * Term and set ids are unchanged. Each term keeps its former source IRI as an alias, so it still resolves;
+   * scheme and collection IRIs have no aliases. Non-breaking changes are logged: scheme-changed, then one 'updated'
+   * change carrying every moved term and every rebased collection, or, when no term moves, a set-changed per collection.
+   */
+  rebaseScheme(id: string, input: unknown) {
+    const data = rebaseSchemeSchema.parse(input);
+    return this.db.transaction(() => {
+      this.expectVersion(data.expectedVersion);
+      const before = this.scheme(id);
+      const fill = (template: string, slug: string) => iriSchema.parse(template.replaceAll('{slug}', slug));
+      const all = this.rawTerms(), mine = all.filter(term => term.scheme === id);
+      const unslugged = mine.find(term => !term.slug);
+      if (unslugged) throw new DomainError(422, `“${unslugged.label}” has no slug to build its IRI from.`);
+      const sets = this.sets(id);
+      const termIris = new Map(mine.map(term => [term.id, fill(data.termIri, term.slug)]));
+      const setIris = new Map(sets.map(set => [set.id, fill(data.setIri, set.slug)]));
+      const targets: [owner: string, iri: string][] = [[`scheme:${id}`, data.schemeIri],
+        ...[...termIris].map(([term, iri]) => [`term:${term}`, iri] as [string, string]),
+        ...[...setIris].map(([set, iri]) => [`set:${set}`, iri] as [string, string])];
+      if (new Set(targets.map(([, iri]) => iri)).size !== targets.length)
+        throw new DomainError(409, 'The new scheme, term and collection IRIs must all differ.');
+      // Every identity that exists now, including the aliases rebased terms keep. A target may reuse only its own.
+      const owners = new Map<string, string>();
+      for (const scheme of this.schemes()) if (scheme.sourceUri) owners.set(scheme.sourceUri, `scheme:${scheme.id}`);
+      for (const set of this.sets()) if (set.sourceUri) owners.set(set.sourceUri, `set:${set.id}`);
+      for (const term of all) for (const iri of [term.sourceUri, ...term.aliases]) if (iri) owners.set(iri, `term:${term.id}`);
+      const clash = targets.find(([owner, iri]) => owners.has(iri) && owners.get(iri) !== owner);
+      if (clash) throw new DomainError(409, `${clash[1]} already identifies ${owners.get(clash[1])!.replace(':', ' ')}.`);
+      const after: Scheme = { ...before, sourceUri: data.schemeIri };
+      const reason = data.reason || `Moved scheme ${id} to ${data.schemeIri}`;
+      if (before.sourceUri !== after.sourceUri) {
+        const n = this.log({ kind: 'scheme-changed', terms: [], before, after, breaking: false,
+          reason: `${reason}; scheme IRI ${before.sourceUri ?? '(none)'} → ${data.schemeIri}` });
+        this.db.prepare('UPDATE schemes SET body = ? WHERE id = ?').run(JSON.stringify(after), id);
+        this.db.prepare('INSERT INTO scheme_revisions VALUES (?, ?, ?)').run(id, n, JSON.stringify(after));
+      }
+      const moved = mine.filter(term => term.sourceUri !== termIris.get(term.id));
+      const candidates = all.map(term => !moved.includes(term) ? term : { ...term, sourceUri: termIris.get(term.id)!,
+        aliases: [...new Set([...term.aliases, ...(term.sourceUri ? [term.sourceUri] : [])])] });
+      const setChanges = sets.filter(set => set.sourceUri !== setIris.get(set.id))
+        .map(set => ({ ...set, sourceUri: setIris.get(set.id)!, changed: this.version + 1 }));
+      this.validateSets([...this.sets().filter(set => !setChanges.some(change => change.id === set.id)), ...setChanges], candidates);
+      if (moved.length) {
+        const result = this.commitTerms(candidates, 'updated', `${reason}; term IRIs ${data.termIri}` +
+          (setChanges.length ? `; collection IRIs ${data.setIri}` : ''), moved[0].id, false, setChanges);
+        return { version: result.version, scheme: after, terms: result.affected.length, sets: setChanges.length };
+      }
+      // No term moves (an empty scheme, or terms already rebased): collections change as saveSet records them.
+      for (const set of setChanges) {
+        const prior = sets.find(old => old.id === set.id)!, changed = { ...set, changed: this.version + 1 };
+        this.log({ kind: 'set-changed', terms: setReferences(changed).filter(ref => ref.startsWith('t_')), before: prior, after: changed,
+          beforeSets: [prior], afterSets: [changed], breaking: false, reason: `${reason}; collection IRIs ${data.setIri}` });
+        this.persistSet(changed);
+      }
+      return { version: this.version, scheme: after, terms: 0, sets: setChanges.length };
     })();
   }
   private rawTerms(at?: number): Term[] {

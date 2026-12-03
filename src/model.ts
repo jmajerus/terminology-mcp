@@ -110,6 +110,12 @@ export const schemeSettingsSchema = z.object({
   outline: schemeSchema.shape.outline.unwrap().optional(),
   expectedVersion: z.number().int().nonnegative(),
 }).strict();
+// An IRI template with a {slug} placeholder, filled with each term's or collection's slug.
+const iriTemplate = z.string().trim().min(1).max(2000).refine(value => value.includes('{slug}'), 'Include {slug} in the IRI template.');
+export const rebaseSchemeSchema = z.object({
+  schemeIri: iriSchema, termIri: iriTemplate, setIri: iriTemplate,
+  reason: z.string().trim().max(2000).default(''), expectedVersion: z.number().int().nonnegative(),
+}).strict();
 const marker = z.string().trim().max(2000);
 export const progressSchema = z.object({
   log: z.string().min(1).max(200), through: z.number().int().nonnegative(),

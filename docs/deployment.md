@@ -47,10 +47,20 @@ deployment's own Node.js runtime, as the `terminology-mcp` service account
 ```sh
 terminology-admin delete my-scheme
 terminology-admin rename my-scheme "New name"
+terminology-admin rebase my-scheme --scheme-iri https://id.example.org/v/scheme \
+  --term-iri 'https://id.example.org/v/{slug}' --set-iri 'https://id.example.org/v/collections/{slug}'
 ```
 
 These commands preview changes. Append `--yes` to apply. Rename changes the
-display name and preserves the scheme ID.
+display name and preserves the scheme ID. Rebase gives a scheme, its terms and
+its collections new IRIs (`{slug}` is each term's or collection's slug) without
+changing their ids; each term keeps its former IRI as an alias, so it still
+resolves. Subscribers see a `scheme-changed` change and one `updated` change
+whose snapshots carry the new `sourceUri`s, neither marked breaking.
+
+`node tools/export_skos.mjs <scheme> <out.ttl> [--version-info 0.1]` writes a
+scheme's Turtle, from the LAN deployment's REST export, for another repository
+to consume.
 
 Don't run `npm run scheme:delete` with the system `node`: better-sqlite3 is
 built for the deployment's runtime, and another Node.js version can crash on
