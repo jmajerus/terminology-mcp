@@ -59,10 +59,50 @@ test('rebase refuses clashes and templates without {slug}, and changes nothing w
   assert.equal(store.lookup(outsider.id).sourceUri, 'urn:terminology-mcp:clash:outsider');
   const after = store.version;
   store.addTerm({ scheme: 'other', label: 'note', status: 'active', sourceUri: 'https://id.example.org/v/note' });
-  assert.throws(() => store.rebaseScheme('v', { ...rebase, expectedVersion: store.version }), /outside this scheme/);
-  assert.throws(() => store.rebaseScheme('v', { ...rebase, schemeIri: 'urn:other', expectedVersion: store.version }), /Another scheme/);
+  assert.throws(() => store.rebaseScheme('v', { ...rebase, expectedVersion: store.version }), /already identifies term/);
+  assert.throws(() => store.rebaseScheme('v', { ...rebase, schemeIri: 'urn:other', expectedVersion: store.version }), /already identifies scheme other/);
   assert.throws(() => store.rebaseScheme('v', { ...rebase, setIri: 'https://id.example.org/v/{slug}', termIri: 'https://id.example.org/w/{slug}',
     schemeIri: 'https://id.example.org/w/role', expectedVersion: store.version }), /must all differ/);
   assert.equal(store.version, after + 1);
   assert.equal(store.schemes().find(s => s.id === 'v')!.sourceUri, 'urn:v:scheme:v');
+});
+
+test('rebase checks each target against every existing identity except its own', t => {
+  const { store, role, note } = fixture(t);
+  store.rebaseScheme('v', { ...rebase, expectedVersion: store.version });
+  // Each term keeps its URN as an alias.
+  const swap = { schemeIri: rebase.schemeIri, termIri: 'urn:v:concept:{slug}', setIri: rebase.setIri };
+  assert.equal(store.lookup('urn:v:concept:role').id, role.id);
+  assert.equal(store.lookup('urn:v:concept:note').id, note.id);
+  // Moving back to the old URNs is each term's own alias, so it is allowed.
+  store.rebaseScheme('v', { ...swap, expectedVersion: store.version });
+  assert.equal(store.lookup(note.id).sourceUri, 'urn:v:concept:note');
+  // A term target equal to another scheme's IRI is refused.
+  store.addScheme({ id: 'role-scheme', label: 'R', hierarchy: 'tree', sourceUri: 'https://id.example.org/x/role' });
+  assert.throws(() => store.rebaseScheme('v', { ...rebase, termIri: 'https://id.example.org/x/{slug}', expectedVersion: store.version }),
+    /already identifies scheme role-scheme/);
+});
+
+test('rebase refuses a term target that another term in the same scheme keeps as an alias', t => {
+  const { store, note } = fixture(t);
+  const extra = store.addTerm({ scheme: 'v', label: 'extra', status: 'active', aliases: ['https://id.example.org/v/note'] });
+  assert.throws(() => store.rebaseScheme('v', { ...rebase, expectedVersion: store.version }), new RegExp(`already identifies term ${extra.id}`));
+  assert.equal(store.lookup(note.id).sourceUri, 'urn:v:concept:note');
+});
+
+test('rebase handles an empty scheme and a collections-only change', t => {
+  const store = new Store(':memory:'); t.after(() => store.close());
+  store.addScheme({ id: 'empty', label: 'E', hierarchy: 'tree', sourceUri: 'urn:empty' });
+  const empty = store.rebaseScheme('empty', { ...rebase, schemeIri: 'https://id.example.org/e/scheme', expectedVersion: store.version });
+  assert.deepEqual([empty.terms, empty.sets], [0, 0]);
+  assert.equal(store.schemes()[0].sourceUri, 'https://id.example.org/e/scheme');
+
+  const { store: s2, set } = fixture(t);
+  s2.rebaseScheme('v', { ...rebase, expectedVersion: s2.version });
+  const start = s2.version;
+  const only = s2.rebaseScheme('v', { ...rebase, setIri: 'https://id.example.org/v/sets/{slug}', expectedVersion: start });
+  assert.deepEqual([only.terms, only.sets, only.version], [0, 1, start + 1]);
+  assert.equal(s2.conceptSet(set.id).sourceUri, 'https://id.example.org/v/sets/core');
+  const [change] = s2.changes(start);
+  assert.deepEqual([change.kind, change.breaking, change.afterSets![0].sourceUri], ['set-changed', false, 'https://id.example.org/v/sets/core']);
 });
