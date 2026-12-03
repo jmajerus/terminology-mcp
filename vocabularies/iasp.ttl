@@ -11,7 +11,7 @@
 <https://id.linkcite.org/iasp/analogy> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "analogy";
-    skos:notation "analogy"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "analogy"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Comparative explanation.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/example>;
@@ -21,7 +21,7 @@
 <https://id.linkcite.org/iasp/appendix> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "appendix";
-    skos:notation "appendix"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "appendix"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Material outside the main narrative flow.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#appendix>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-appendix>;
@@ -39,7 +39,7 @@
 <https://id.linkcite.org/iasp/assumption> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "assumption";
-    skos:notation "assumption"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "assumption"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Declared premise.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/disclosure>;
@@ -50,7 +50,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "back-matter";
     skos:altLabel "backmatter";
-    skos:notation "backmatter"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "backmatter"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension. Material closing the work after the main narrative (bibliography, index, colophon, etc.); counterpart to front-matter.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#backmatter>;
@@ -60,7 +60,7 @@
 <https://id.linkcite.org/iasp/background> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "background";
-    skos:notation "background"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "background"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Contextual grounding. Example composition: sidebar.background.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/context>;
@@ -70,7 +70,7 @@
 <https://id.linkcite.org/iasp/breadcrumb> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "breadcrumb";
-    skos:notation "breadcrumb"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "breadcrumb"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Pointer back to where an idea was introduced or forward to where it continues. note.breadcrumb (named as a common pattern in IASP Core) renders with a directional chevron; add .badge for the BREADCRUMB label.";
     skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
     skos:related <https://id.linkcite.org/iasp/navigation>;
@@ -81,7 +81,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "bridge";
     skos:altLabel "bridgehead";
-    skos:notation "bridge"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "bridge"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Transitional connective text. Also used as a note variant (note.bridge, lavender badge) to stitch concepts together inside a chapter or appendix. In builds a bridge maps to ARIA role complementary and accepts .pre-pagebreak / .post-pagebreak.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/transition>, <https://id.linkcite.org/iasp/interlude>;
@@ -92,7 +92,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "callout";
     skos:altLabel "margin note";
-    skos:notation "callout"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "callout"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension. A short aside lifted out of the flow with a light border-left treatment.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>;
@@ -103,7 +103,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "case-study";
     skos:altLabel "case study";
-    skos:notation "case-study"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "case-study"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Extended real-world instance.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/example>;
@@ -113,7 +113,7 @@
 <https://id.linkcite.org/iasp/caution> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "caution";
-    skos:notation "caution"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "caution"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Advice against overreach.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/misuse>, <https://id.linkcite.org/iasp/warning>;
@@ -123,7 +123,7 @@
 <https://id.linkcite.org/iasp/chapter> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "chapter";
-    skos:notation "chapter"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "chapter"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Primary unit of argument.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#chapter>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-chapter>;
@@ -133,7 +133,7 @@
 <https://id.linkcite.org/iasp/checklist> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "checklist";
-    skos:notation "checklist"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "checklist"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.checklist, teal ☐ badge). Indicative checklists, verification criteria or structured evidence markers.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/diagnostic>;
@@ -143,7 +143,7 @@
 <https://id.linkcite.org/iasp/claim> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "claim";
-    skos:notation "claim"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "claim"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Supporting assertion.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/thesis>;
@@ -154,7 +154,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "closing";
     skos:altLabel "closing note", "endcap";
-    skos:notation "closing"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "closing"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.closing, muted ∎ badge). Closing-note and endcap reflections.";
     skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
     term:opposite <https://id.linkcite.org/iasp/prelude>;
@@ -164,7 +164,7 @@
 <https://id.linkcite.org/iasp/context> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "context";
-    skos:notation "context"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "context"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.context, warm slate ◉ badge). Contextual framing that sets the scene or establishes background.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/background>;
@@ -175,7 +175,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "contrast";
     skos:altLabel "compare/contrast";
-    skos:notation "contrast"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "contrast"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.contrast, inline ⇆ glyph). A short compare/contrast clarification between frameworks.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/counterpoint>;
@@ -185,7 +185,7 @@
 <https://id.linkcite.org/iasp/counterpoint> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "counterpoint";
-    skos:notation "counterpoint"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "counterpoint"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Alternative or opposing view.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/contrast>;
@@ -195,7 +195,7 @@
 <https://id.linkcite.org/iasp/definition> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "definition";
-    skos:notation "definition"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "definition"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Clarification of a term. Also usable alone as a block (::: definition, green glossary frame). Example composition: note.definition.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/gloss>;
@@ -216,7 +216,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "diagnostic";
     skos:altLabel "diagnostic note";
-    skos:notation "diagnostic"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "diagnostic"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.diagnostic, blue \U0001f50d badge). Pattern-recognition checklists and diagnostic callouts.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/checklist>;
@@ -227,7 +227,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "disclosure";
     skos:altLabel "transparency note";
-    skos:notation "disclosure"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "disclosure"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.disclosure, violet ◊ badge). Transparency notes: assumptions, limits, or what is being disclosed.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/limitation>, <https://id.linkcite.org/iasp/assumption>;
@@ -238,7 +238,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "endnotes";
     skos:altLabel "footnotes";
-    skos:notation "endnotes"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>, "footnotes"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "endnotes"^^<https://id.linkcite.org/iasp/datatypes/class-token>, "footnotes"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Deferred ancillary content. The build's 'footnotes' class maps to doc-endnotes.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/footnote>;
@@ -249,7 +249,7 @@
 <https://id.linkcite.org/iasp/epigraph> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "epigraph";
-    skos:notation "epigraph"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "epigraph"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension. A quotation set at the head of a part, chapter or section.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#epigraph>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-epigraph>;
@@ -260,7 +260,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "epigraph-inline";
     skos:altLabel "inline epigraph";
-    skos:notation "epigraph-inline"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "epigraph-inline"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension. An epigraph set within the running text rather than as a heading block.";
     skos:broader <https://id.linkcite.org/iasp/epigraph>;
     term:alias "urn:iasp:concept:epigraph-inline", "iasp:delivery-role/epigraph/epigraph-inline", "https://id.linkcite.org/iasp/epigraph-inline";
@@ -269,7 +269,7 @@
 <https://id.linkcite.org/iasp/example> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "example";
-    skos:notation "example"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "example"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Concrete illustration. Also usable alone as a block (::: example, blue accent frame). Example composition: sidebar.example.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/case-study>, <https://id.linkcite.org/iasp/analogy>;
@@ -288,7 +288,7 @@
 <https://id.linkcite.org/iasp/footnote> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "footnote";
-    skos:notation "footnote"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "footnote"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Localized ancillary content. Example composition: footnote.counterpoint.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/endnotes>;
@@ -300,7 +300,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "front-matter";
     skos:altLabel "frontmatter";
-    skos:notation "front-matter"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>, "frontmatter"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "front-matter"^^<https://id.linkcite.org/iasp/datatypes/class-token>, "frontmatter"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Material framing the work (preface, introduction, etc.).";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#frontmatter>;
@@ -310,7 +310,7 @@
 <https://id.linkcite.org/iasp/gloss> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "gloss";
-    skos:notation "gloss"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "gloss"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Brief explanatory note.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/definition>;
@@ -320,7 +320,7 @@
 <https://id.linkcite.org/iasp/idea> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "idea";
-    skos:notation "idea"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "idea"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.idea, inline \U0001f4a1 glyph). A suggestion or generative thought offered in passing.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/insight>;
@@ -330,7 +330,7 @@
 <https://id.linkcite.org/iasp/implication> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "implication";
-    skos:notation "implication"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "implication"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Consequence of an argument.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     term:alias "urn:iasp:concept:implication", "iasp:modifier/argument-and-reasoning/implication", "https://id.linkcite.org/iasp/implication";
@@ -339,7 +339,7 @@
 <https://id.linkcite.org/iasp/insight> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "insight";
-    skos:notation "insight"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "insight"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Moment of realization or reframing. As a note variant (note.insight) it renders with an asterism row.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/idea>;
@@ -349,7 +349,7 @@
 <https://id.linkcite.org/iasp/integration> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "integration";
-    skos:notation "integration"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "integration"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.integration, teal ∞ badge). Guidance on integrating or synthesising across frameworks.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/synthesis>;
@@ -359,7 +359,7 @@
 <https://id.linkcite.org/iasp/interlude> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "interlude";
-    skos:notation "interlude"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "interlude"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Intentional pause or tonal shift.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/reflection>;
@@ -369,7 +369,7 @@
 <https://id.linkcite.org/iasp/limitation> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "limitation";
-    skos:notation "limitation"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "limitation"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Known constraint.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/disclosure>, <https://id.linkcite.org/iasp/scope>, <https://id.linkcite.org/iasp/qualification>;
@@ -380,7 +380,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "major insight";
     skos:altLabel "insight.major";
-    skos:notation "insight.major"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "insight.major"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.insight.major, badge strip). An insight given more weight than the asterism form.";
     skos:broader <https://id.linkcite.org/iasp/insight>;
     term:alias "urn:iasp:concept:insight-major", "iasp:modifier/exposition-and-support/insight/major-insight", "https://id.linkcite.org/iasp/insight-major";
@@ -389,7 +389,7 @@
 <https://id.linkcite.org/iasp/methodology> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "methodology";
-    skos:notation "methodology"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "methodology"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.methodology, indigo ⊢ badge). Explains how the analysis is conducted.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     term:alias "urn:iasp:concept:methodology", "iasp:modifier/exposition-and-support/methodology", "https://id.linkcite.org/iasp/methodology";
@@ -399,7 +399,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "misuse";
     skos:altLabel "don't weaponize this";
-    skos:notation "misuse"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "misuse"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.misuse, red ✕ badge). Flags common misreadings or warns against weaponizing a framework.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/caution>;
@@ -420,7 +420,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "navigation";
     skos:altLabel "orientation", "reader navigation note";
-    skos:notation "navigation"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "navigation"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.navigation, teal ⇢ badge). Reader-navigation breadcrumbs and orientation guides (also supports note.orientation as an alias).";
     skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
     skos:related <https://id.linkcite.org/iasp/breadcrumb>;
@@ -430,7 +430,7 @@
 <https://id.linkcite.org/iasp/note> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "note";
-    skos:notation "note"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "note"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Ancillary content tied to a point, but not necessarily a formal footnote. The most-composed role: the build recognises a fixed set of note variants (see the 'Note variants' collection), each with its own box style, written note.<variant>.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/callout>;
@@ -440,7 +440,7 @@
 <https://id.linkcite.org/iasp/notice> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "notice";
-    skos:notation "notice"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "notice"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Important framing information.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#notice>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-notice>;
@@ -450,7 +450,7 @@
 <https://id.linkcite.org/iasp/part> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "part";
-    skos:notation "part"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "part"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Major thematic division.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#part>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-part>;
@@ -460,7 +460,7 @@
 <https://id.linkcite.org/iasp/prelude> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "prelude";
-    skos:notation "prelude"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "prelude"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.prelude). An opening note that prepares the reader for what follows.";
     skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
     term:opposite <https://id.linkcite.org/iasp/closing>;
@@ -470,7 +470,7 @@
 <https://id.linkcite.org/iasp/provocation> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "provocation";
-    skos:notation "provocation"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "provocation"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Intentionally unsettling prompt.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     term:alias "urn:iasp:concept:provocation", "iasp:modifier/argument-and-reasoning/provocation", "https://id.linkcite.org/iasp/provocation";
@@ -479,7 +479,7 @@
 <https://id.linkcite.org/iasp/qualification> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "qualification";
-    skos:notation "qualification"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "qualification"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Limitation or nuance.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/limitation>;
@@ -505,7 +505,7 @@
 <https://id.linkcite.org/iasp/reflection> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "reflection";
-    skos:notation "reflection"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "reflection"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Interpretive or contemplative pause. Example: bridge.reflection.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/reflexive>;
@@ -516,7 +516,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "reflexive";
     skos:altLabel "self-scrutiny";
-    skos:notation "reflexive"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "reflexive"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.reflexive, slate ⟲ badge). Reflexive cautions: the author or reader turning the analysis on themselves.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/reflection>;
@@ -527,7 +527,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "responsibility";
     skos:altLabel "accountability";
-    skos:notation "responsibility"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "responsibility"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.responsibility, amber ⚖ badge). Responsibility or accountability framing.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     term:alias "urn:iasp:concept:responsibility", "iasp:modifier/reader-signals-and-stance/responsibility", "https://id.linkcite.org/iasp/responsibility";
@@ -537,7 +537,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "scope";
     skos:altLabel "scope note";
-    skos:notation "scope"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "scope"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.scope, warm copper ◎ badge). Delimits boundaries, applicability or evidentiary thresholds.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/limitation>;
@@ -547,7 +547,7 @@
 <https://id.linkcite.org/iasp/section> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "section";
-    skos:notation "section"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "section"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Subdivision within a chapter.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     term:alias "urn:iasp:concept:section", "iasp:delivery-role/section", "https://id.linkcite.org/iasp/section";
@@ -556,7 +556,7 @@
 <https://id.linkcite.org/iasp/series> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "series";
-    skos:notation "series"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "series"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Optional super-division above parts; use only if helpful. Naming is configurable (see Part Naming).";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     term:alias "urn:iasp:concept:series", "iasp:delivery-role/series", "https://id.linkcite.org/iasp/series";
@@ -566,7 +566,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "sidebar";
     skos:altLabel "aside", "sidebar-block";
-    skos:notation "sidebar"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>, "aside"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "sidebar"^^<https://id.linkcite.org/iasp/datatypes/class-token>, "aside"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Optional digression or parallel track. Common compositions: sidebar.example, sidebar.background. Builds map it to epub:type aside and ARIA role complementary; .sidebar-block gives the full-width badge form.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/callout>;
@@ -578,7 +578,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "sidebar-inline";
     skos:altLabel "inline sidebar";
-    skos:notation "sidebar-inline"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "sidebar-inline"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension. A sidebar that sits inside the prose, with a glyph on its first line rather than a badge header.";
     skos:broader <https://id.linkcite.org/iasp/sidebar>;
     term:alias "urn:iasp:concept:sidebar-inline", "iasp:delivery-role/sidebar/sidebar-inline", "https://id.linkcite.org/iasp/sidebar-inline";
@@ -587,7 +587,7 @@
 <https://id.linkcite.org/iasp/synthesis> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "synthesis";
-    skos:notation "synthesis"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "synthesis"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Integration of ideas. As a note variant (note.synthesis, green ⊕ badge): a block that integrates multiple strands into a single takeaway.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/integration>;
@@ -597,7 +597,7 @@
 <https://id.linkcite.org/iasp/thesis> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "thesis";
-    skos:notation "thesis"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "thesis"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Central claim. Example: section.thesis, to mark a major move.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/claim>;
@@ -607,7 +607,7 @@
 <https://id.linkcite.org/iasp/transition> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "transition";
-    skos:notation "transition"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "transition"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.transition, inline ⇥ glyph). Hand-off moments, scene shifts or narrative pivots.";
     skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
     skos:related <https://id.linkcite.org/iasp/bridge>;
@@ -617,7 +617,7 @@
 <https://id.linkcite.org/iasp/uncertainty> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "uncertainty";
-    skos:notation "uncertainty"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "uncertainty"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Epistemic humility.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     term:alias "urn:iasp:concept:uncertainty", "iasp:modifier/reader-signals-and-stance/uncertainty", "https://id.linkcite.org/iasp/uncertainty";
@@ -627,7 +627,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "usage";
     skos:altLabel "how to apply this";
-    skos:notation "usage"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "usage"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.usage, steel-blue ⚙ badge). Guidance on how to apply a framework or idea.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     term:alias "urn:iasp:concept:usage", "iasp:modifier/exposition-and-support/usage", "https://id.linkcite.org/iasp/usage";
@@ -636,7 +636,7 @@
 <https://id.linkcite.org/iasp/warning> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "warning";
-    skos:notation "warning"^^<https://id.linkcite.org/iasp/datatypes/pandoc-class>;
+    skos:notation "warning"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Risk, harm or moral alert. As a note variant (note.warning) it renders with a warning badge.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
     skos:related <https://id.linkcite.org/iasp/caution>, <https://id.linkcite.org/iasp/misuse>;
@@ -651,30 +651,30 @@
     term:kind "profile";
     dct:description "IASP Core delivery roles in the order Semantic Vocabulary §6 lists them: framing, structural divisions from largest to smallest, connective and parallel text, then ancillary material.";
     skos:member <https://id.linkcite.org/iasp/front-matter>, <https://id.linkcite.org/iasp/series>, <https://id.linkcite.org/iasp/part>, <https://id.linkcite.org/iasp/chapter>, <https://id.linkcite.org/iasp/section>, <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>, <https://id.linkcite.org/iasp/footnote>, <https://id.linkcite.org/iasp/endnotes>, <https://id.linkcite.org/iasp/appendix>;
-    skos:memberList _:n3-12.
-_:n3-12 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-13.
-_:n3-13 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-14.
-_:n3-14 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-15.
-_:n3-15 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-16.
-_:n3-16 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-17.
-_:n3-17 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-18.
-_:n3-18 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-19.
-_:n3-19 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-20.
-_:n3-20 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-21.
-_:n3-21 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-22.
-_:n3-22 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-23.
-_:n3-23 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
+    skos:memberList _:n3-24.
+_:n3-24 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-25.
+_:n3-25 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-26.
+_:n3-26 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-27.
+_:n3-27 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-28.
+_:n3-28 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-29.
+_:n3-29 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-30.
+_:n3-30 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-31.
+_:n3-31 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-32.
+_:n3-32 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-33.
+_:n3-33 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-34.
+_:n3-34 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-35.
+_:n3-35 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
     <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
 <https://id.linkcite.org/iasp/collections/core> a skos:Collection;
     skos:prefLabel "IASP Core";
@@ -699,6 +699,6 @@ _:n3-23 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.
 # Statements the store does not model.
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
 
-<https://id.linkcite.org/iasp/datatypes/pandoc-class> a rdfs:Datatype;
-    rdfs:label "Pandoc class token";
-    rdfs:comment "The class name an author writes in a Pandoc fenced div or heading attribute to apply this term, e.g. note or insight.major.".
+<https://id.linkcite.org/iasp/datatypes/class-token> a rdfs:Datatype;
+    rdfs:label "IASP class token";
+    rdfs:comment "The class name an author writes on a block or heading to apply this term, e.g. in a Pandoc fenced div (::: note.insight) or an HTML class attribute.".

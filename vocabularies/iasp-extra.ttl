@@ -2,6 +2,6 @@
 # Statements the store does not model.
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
 
-<https://id.linkcite.org/iasp/datatypes/pandoc-class> a rdfs:Datatype;
-    rdfs:label "Pandoc class token";
-    rdfs:comment "The class name an author writes in a Pandoc fenced div or heading attribute to apply this term, e.g. note or insight.major.".
+<https://id.linkcite.org/iasp/datatypes/class-token> a rdfs:Datatype;
+    rdfs:label "IASP class token";
+    rdfs:comment "The class name an author writes on a block or heading to apply this term, e.g. in a Pandoc fenced div (::: note.insight) or an HTML class attribute.".
