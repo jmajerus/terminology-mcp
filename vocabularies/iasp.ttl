@@ -1,0 +1,696 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#>.
+@prefix dct: <http://purl.org/dc/terms/>.
+@prefix term: <urn:terminology-mcp:vocab:>.
+
+<https://id.linkcite.org/iasp/scheme> a skos:ConceptScheme;
+    skos:prefLabel "IASP (Informative Authoring Semantics Profile)";
+    dct:description "IASP: names for what a passage of long-form nonfiction is doing — its delivery role relative to the main flow (Axis A) and the rhetorical, expository or stance-signalling work it does (Axis B). Terms compose as delivery.modifier (e.g. note.insight, sidebar.example). Informative, not normative: nothing is required and untagged text is valid.";
+    term:hierarchy "tree";
+    term:slugScope "scheme";
+    term:proposalSource "optional".
+<https://id.linkcite.org/iasp/analogy> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "analogy";
+    skos:notation "analogy"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Comparative explanation.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/example>;
+    term:alias "urn:iasp:concept:analogy", "iasp:modifier/exposition-and-support/analogy", "https://id.linkcite.org/iasp/analogy";
+    term:slug "analogy";
+    term:status "active".
+<https://id.linkcite.org/iasp/appendix> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "appendix";
+    skos:notation "appendix"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Material outside the main narrative flow.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#appendix>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-appendix>;
+    term:alias "urn:iasp:concept:appendix", "iasp:delivery-role/appendix", "https://id.linkcite.org/iasp/appendix";
+    term:slug "appendix";
+    term:status "active".
+<https://id.linkcite.org/iasp/argument-and-reasoning> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "argument and reasoning";
+    skos:scopeNote "Modifiers naming a move in the argument.";
+    skos:broader <https://id.linkcite.org/iasp/modifier>;
+    term:alias "urn:iasp:concept:argument-and-reasoning", "iasp:modifier/argument-and-reasoning", "https://id.linkcite.org/iasp/argument-and-reasoning";
+    term:slug "argument-and-reasoning";
+    term:status "active".
+<https://id.linkcite.org/iasp/assumption> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "assumption";
+    skos:notation "assumption"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Declared premise.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/disclosure>;
+    term:alias "urn:iasp:concept:assumption", "iasp:modifier/reader-signals-and-stance/assumption", "https://id.linkcite.org/iasp/assumption";
+    term:slug "assumption";
+    term:status "active".
+<https://id.linkcite.org/iasp/back-matter> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "back-matter";
+    skos:altLabel "backmatter";
+    skos:notation "backmatter"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension. Material closing the work after the main narrative (bibliography, index, colophon, etc.); counterpart to front-matter.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#backmatter>;
+    term:alias "urn:iasp:concept:back-matter", "iasp:delivery-role/back-matter", "https://id.linkcite.org/iasp/back-matter";
+    term:slug "back-matter";
+    term:status "active".
+<https://id.linkcite.org/iasp/background> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "background";
+    skos:notation "background"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Contextual grounding. Example composition: sidebar.background.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/context>;
+    term:alias "urn:iasp:concept:background", "iasp:modifier/exposition-and-support/background", "https://id.linkcite.org/iasp/background";
+    term:slug "background";
+    term:status "active".
+<https://id.linkcite.org/iasp/breadcrumb> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "breadcrumb";
+    skos:notation "breadcrumb"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Pointer back to where an idea was introduced or forward to where it continues. note.breadcrumb (named as a common pattern in IASP Core) renders with a directional chevron; add .badge for the BREADCRUMB label.";
+    skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
+    skos:related <https://id.linkcite.org/iasp/navigation>;
+    term:alias "urn:iasp:concept:breadcrumb", "iasp:modifier/reader-navigation/breadcrumb", "https://id.linkcite.org/iasp/breadcrumb";
+    term:slug "breadcrumb";
+    term:status "active".
+<https://id.linkcite.org/iasp/bridge> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "bridge";
+    skos:altLabel "bridgehead";
+    skos:notation "bridge"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Transitional connective text. Also used as a note variant (note.bridge, lavender badge) to stitch concepts together inside a chapter or appendix. In builds a bridge maps to ARIA role complementary and accepts .pre-pagebreak / .post-pagebreak.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:related <https://id.linkcite.org/iasp/transition>, <https://id.linkcite.org/iasp/interlude>;
+    term:alias "urn:iasp:concept:bridge", "iasp:delivery-role/bridge", "https://id.linkcite.org/iasp/bridge";
+    term:slug "bridge";
+    term:status "active".
+<https://id.linkcite.org/iasp/callout> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "callout";
+    skos:altLabel "margin note";
+    skos:notation "callout"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension. A short aside lifted out of the flow with a light border-left treatment.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:related <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>;
+    term:alias "urn:iasp:concept:callout", "iasp:delivery-role/callout", "https://id.linkcite.org/iasp/callout";
+    term:slug "callout";
+    term:status "active".
+<https://id.linkcite.org/iasp/case-study> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "case-study";
+    skos:altLabel "case study";
+    skos:notation "case-study"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Extended real-world instance.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/example>;
+    term:alias "urn:iasp:concept:case-study", "iasp:modifier/exposition-and-support/case-study", "https://id.linkcite.org/iasp/case-study";
+    term:slug "case-study";
+    term:status "active".
+<https://id.linkcite.org/iasp/caution> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "caution";
+    skos:notation "caution"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Advice against overreach.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/misuse>, <https://id.linkcite.org/iasp/warning>;
+    term:alias "urn:iasp:concept:caution", "iasp:modifier/reader-signals-and-stance/caution", "https://id.linkcite.org/iasp/caution";
+    term:slug "caution";
+    term:status "active".
+<https://id.linkcite.org/iasp/chapter> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "chapter";
+    skos:notation "chapter"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Primary unit of argument.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#chapter>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-chapter>;
+    term:alias "urn:iasp:concept:chapter", "iasp:delivery-role/chapter", "https://id.linkcite.org/iasp/chapter";
+    term:slug "chapter";
+    term:status "active".
+<https://id.linkcite.org/iasp/checklist> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "checklist";
+    skos:notation "checklist"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.checklist, teal ☐ badge). Indicative checklists, verification criteria or structured evidence markers.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/diagnostic>;
+    term:alias "urn:iasp:concept:checklist", "iasp:modifier/exposition-and-support/checklist", "https://id.linkcite.org/iasp/checklist";
+    term:slug "checklist";
+    term:status "active".
+<https://id.linkcite.org/iasp/claim> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "claim";
+    skos:notation "claim"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Supporting assertion.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/thesis>;
+    term:alias "urn:iasp:concept:claim", "iasp:modifier/argument-and-reasoning/claim", "https://id.linkcite.org/iasp/claim";
+    term:slug "claim";
+    term:status "active".
+<https://id.linkcite.org/iasp/closing> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "closing";
+    skos:altLabel "closing note", "endcap";
+    skos:notation "closing"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.closing, muted ∎ badge). Closing-note and endcap reflections.";
+    skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
+    term:opposite <https://id.linkcite.org/iasp/prelude>;
+    term:alias "urn:iasp:concept:closing", "iasp:modifier/reader-navigation/closing", "https://id.linkcite.org/iasp/closing";
+    term:slug "closing";
+    term:status "active".
+<https://id.linkcite.org/iasp/context> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "context";
+    skos:notation "context"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.context, warm slate ◉ badge). Contextual framing that sets the scene or establishes background.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/background>;
+    term:alias "urn:iasp:concept:context", "iasp:modifier/exposition-and-support/context", "https://id.linkcite.org/iasp/context";
+    term:slug "context";
+    term:status "active".
+<https://id.linkcite.org/iasp/contrast> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "contrast";
+    skos:altLabel "compare/contrast";
+    skos:notation "contrast"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.contrast, inline ⇆ glyph). A short compare/contrast clarification between frameworks.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/counterpoint>;
+    term:alias "urn:iasp:concept:contrast", "iasp:modifier/argument-and-reasoning/contrast", "https://id.linkcite.org/iasp/contrast";
+    term:slug "contrast";
+    term:status "active".
+<https://id.linkcite.org/iasp/counterpoint> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "counterpoint";
+    skos:notation "counterpoint"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Alternative or opposing view.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/contrast>;
+    term:alias "urn:iasp:concept:counterpoint", "iasp:modifier/argument-and-reasoning/counterpoint", "https://id.linkcite.org/iasp/counterpoint";
+    term:slug "counterpoint";
+    term:status "active".
+<https://id.linkcite.org/iasp/definition> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "definition";
+    skos:notation "definition"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Clarification of a term. Also usable alone as a block (::: definition, green glossary frame). Example composition: note.definition.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/gloss>;
+    term:alias "urn:iasp:concept:definition", "iasp:modifier/exposition-and-support/definition", "https://id.linkcite.org/iasp/definition";
+    term:slug "definition";
+    term:status "active".
+<https://id.linkcite.org/iasp/delivery-role> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "delivery role";
+    skos:altLabel "Axis A";
+    skos:scopeNote "How a passage relates to the surrounding narrative flow: its placement and relationship to the main text. The leftmost term in a composition (delivery.modifier). Unmarked text is assumed to be main flow; one delivery role per passage is usually enough.".
+<https://id.linkcite.org/iasp/scheme> skos:hasTopConcept <https://id.linkcite.org/iasp/delivery-role>.
+<https://id.linkcite.org/iasp/delivery-role> skos:topConceptOf <https://id.linkcite.org/iasp/scheme>;
+    term:alias "urn:iasp:concept:delivery-role", "iasp:delivery-role", "https://id.linkcite.org/iasp/delivery-role";
+    term:slug "delivery-role";
+    term:status "active".
+<https://id.linkcite.org/iasp/diagnostic> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "diagnostic";
+    skos:altLabel "diagnostic note";
+    skos:notation "diagnostic"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.diagnostic, blue \U0001f50d badge). Pattern-recognition checklists and diagnostic callouts.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/checklist>;
+    term:alias "urn:iasp:concept:diagnostic", "iasp:modifier/exposition-and-support/diagnostic", "https://id.linkcite.org/iasp/diagnostic";
+    term:slug "diagnostic";
+    term:status "active".
+<https://id.linkcite.org/iasp/disclosure> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "disclosure";
+    skos:altLabel "transparency note";
+    skos:notation "disclosure"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.disclosure, violet ◊ badge). Transparency notes: assumptions, limits, or what is being disclosed.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/limitation>, <https://id.linkcite.org/iasp/assumption>;
+    term:alias "urn:iasp:concept:disclosure", "iasp:modifier/reader-signals-and-stance/disclosure", "https://id.linkcite.org/iasp/disclosure";
+    term:slug "disclosure";
+    term:status "active".
+<https://id.linkcite.org/iasp/endnotes> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "endnotes";
+    skos:altLabel "footnotes";
+    skos:notation "endnotes"^^<urn:iasp:datatype:pandoc-class>, "footnotes"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Deferred ancillary content. The build's 'footnotes' class maps to doc-endnotes.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:related <https://id.linkcite.org/iasp/footnote>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#endnotes>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-endnotes>;
+    term:alias "urn:iasp:concept:endnotes", "iasp:delivery-role/endnotes", "https://id.linkcite.org/iasp/endnotes";
+    term:slug "endnotes";
+    term:status "active".
+<https://id.linkcite.org/iasp/epigraph> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "epigraph";
+    skos:notation "epigraph"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension. A quotation set at the head of a part, chapter or section.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#epigraph>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-epigraph>;
+    term:alias "urn:iasp:concept:epigraph", "iasp:delivery-role/epigraph", "https://id.linkcite.org/iasp/epigraph";
+    term:slug "epigraph";
+    term:status "active".
+<https://id.linkcite.org/iasp/epigraph-inline> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "epigraph-inline";
+    skos:altLabel "inline epigraph";
+    skos:notation "epigraph-inline"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension. An epigraph set within the running text rather than as a heading block.";
+    skos:broader <https://id.linkcite.org/iasp/epigraph>;
+    term:alias "urn:iasp:concept:epigraph-inline", "iasp:delivery-role/epigraph/epigraph-inline", "https://id.linkcite.org/iasp/epigraph-inline";
+    term:slug "epigraph-inline";
+    term:status "active".
+<https://id.linkcite.org/iasp/example> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "example";
+    skos:notation "example"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Concrete illustration. Also usable alone as a block (::: example, blue accent frame). Example composition: sidebar.example.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/case-study>, <https://id.linkcite.org/iasp/analogy>;
+    skos:closeMatch <https://www.w3.org/TR/dpub-aria-1.1/#doc-example>;
+    term:alias "urn:iasp:concept:example", "iasp:modifier/exposition-and-support/example", "https://id.linkcite.org/iasp/example";
+    term:slug "example";
+    term:status "active".
+<https://id.linkcite.org/iasp/exposition-and-support> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "exposition and support";
+    skos:scopeNote "Modifiers naming material that explains, illustrates or grounds the argument.";
+    skos:broader <https://id.linkcite.org/iasp/modifier>;
+    term:alias "urn:iasp:concept:exposition-and-support", "iasp:modifier/exposition-and-support", "https://id.linkcite.org/iasp/exposition-and-support";
+    term:slug "exposition-and-support";
+    term:status "active".
+<https://id.linkcite.org/iasp/footnote> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "footnote";
+    skos:notation "footnote"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Localized ancillary content. Example composition: footnote.counterpoint.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:related <https://id.linkcite.org/iasp/endnotes>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#footnote>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-footnote>;
+    term:alias "urn:iasp:concept:footnote", "iasp:delivery-role/footnote", "https://id.linkcite.org/iasp/footnote";
+    term:slug "footnote";
+    term:status "active".
+<https://id.linkcite.org/iasp/front-matter> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "front-matter";
+    skos:altLabel "frontmatter";
+    skos:notation "front-matter"^^<urn:iasp:datatype:pandoc-class>, "frontmatter"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Material framing the work (preface, introduction, etc.).";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#frontmatter>;
+    term:alias "urn:iasp:concept:front-matter", "iasp:delivery-role/front-matter", "https://id.linkcite.org/iasp/front-matter";
+    term:slug "front-matter";
+    term:status "active".
+<https://id.linkcite.org/iasp/gloss> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "gloss";
+    skos:notation "gloss"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Brief explanatory note.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/definition>;
+    term:alias "urn:iasp:concept:gloss", "iasp:modifier/exposition-and-support/gloss", "https://id.linkcite.org/iasp/gloss";
+    term:slug "gloss";
+    term:status "active".
+<https://id.linkcite.org/iasp/idea> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "idea";
+    skos:notation "idea"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.idea, inline \U0001f4a1 glyph). A suggestion or generative thought offered in passing.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/insight>;
+    term:alias "urn:iasp:concept:idea", "iasp:modifier/exposition-and-support/idea", "https://id.linkcite.org/iasp/idea";
+    term:slug "idea";
+    term:status "active".
+<https://id.linkcite.org/iasp/implication> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "implication";
+    skos:notation "implication"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Consequence of an argument.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    term:alias "urn:iasp:concept:implication", "iasp:modifier/argument-and-reasoning/implication", "https://id.linkcite.org/iasp/implication";
+    term:slug "implication";
+    term:status "active".
+<https://id.linkcite.org/iasp/insight> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "insight";
+    skos:notation "insight"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Moment of realization or reframing. As a note variant (note.insight) it renders with an asterism row.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:related <https://id.linkcite.org/iasp/idea>;
+    term:alias "urn:iasp:concept:insight", "iasp:modifier/exposition-and-support/insight", "https://id.linkcite.org/iasp/insight";
+    term:slug "insight";
+    term:status "active".
+<https://id.linkcite.org/iasp/integration> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "integration";
+    skos:notation "integration"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.integration, teal ∞ badge). Guidance on integrating or synthesising across frameworks.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/synthesis>;
+    term:alias "urn:iasp:concept:integration", "iasp:modifier/argument-and-reasoning/integration", "https://id.linkcite.org/iasp/integration";
+    term:slug "integration";
+    term:status "active".
+<https://id.linkcite.org/iasp/interlude> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "interlude";
+    skos:notation "interlude"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Intentional pause or tonal shift.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:related <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/reflection>;
+    term:alias "urn:iasp:concept:interlude", "iasp:delivery-role/interlude", "https://id.linkcite.org/iasp/interlude";
+    term:slug "interlude";
+    term:status "active".
+<https://id.linkcite.org/iasp/limitation> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "limitation";
+    skos:notation "limitation"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Known constraint.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/disclosure>, <https://id.linkcite.org/iasp/scope>, <https://id.linkcite.org/iasp/qualification>;
+    term:alias "urn:iasp:concept:limitation", "iasp:modifier/reader-signals-and-stance/limitation", "https://id.linkcite.org/iasp/limitation";
+    term:slug "limitation";
+    term:status "active".
+<https://id.linkcite.org/iasp/insight-major> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "major insight";
+    skos:altLabel "insight.major";
+    skos:notation "insight.major"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.insight.major, badge strip). An insight given more weight than the asterism form.";
+    skos:broader <https://id.linkcite.org/iasp/insight>;
+    term:alias "urn:iasp:concept:insight-major", "iasp:modifier/exposition-and-support/insight/major-insight", "https://id.linkcite.org/iasp/insight-major";
+    term:slug "insight-major";
+    term:status "active".
+<https://id.linkcite.org/iasp/methodology> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "methodology";
+    skos:notation "methodology"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.methodology, indigo ⊢ badge). Explains how the analysis is conducted.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    term:alias "urn:iasp:concept:methodology", "iasp:modifier/exposition-and-support/methodology", "https://id.linkcite.org/iasp/methodology";
+    term:slug "methodology";
+    term:status "active".
+<https://id.linkcite.org/iasp/misuse> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "misuse";
+    skos:altLabel "don't weaponize this";
+    skos:notation "misuse"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.misuse, red ✕ badge). Flags common misreadings or warns against weaponizing a framework.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/caution>;
+    term:alias "urn:iasp:concept:misuse", "iasp:modifier/reader-signals-and-stance/misuse", "https://id.linkcite.org/iasp/misuse";
+    term:slug "misuse";
+    term:status "active".
+<https://id.linkcite.org/iasp/modifier> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "modifier";
+    skos:altLabel "Axis B";
+    skos:scopeNote "What kind of work a passage is doing and what stance it signals: rhetorical function, reader guidance or epistemic stance. Qualifies a delivery role in a composition (delivery.modifier); one or two modifiers are usually enough.".
+<https://id.linkcite.org/iasp/scheme> skos:hasTopConcept <https://id.linkcite.org/iasp/modifier>.
+<https://id.linkcite.org/iasp/modifier> skos:topConceptOf <https://id.linkcite.org/iasp/scheme>;
+    term:alias "urn:iasp:concept:modifier", "iasp:modifier", "https://id.linkcite.org/iasp/modifier";
+    term:slug "modifier";
+    term:status "active".
+<https://id.linkcite.org/iasp/navigation> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "navigation";
+    skos:altLabel "orientation", "reader navigation note";
+    skos:notation "navigation"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.navigation, teal ⇢ badge). Reader-navigation breadcrumbs and orientation guides (also supports note.orientation as an alias).";
+    skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
+    skos:related <https://id.linkcite.org/iasp/breadcrumb>;
+    term:alias "urn:iasp:concept:navigation", "iasp:modifier/reader-navigation/navigation", "https://id.linkcite.org/iasp/navigation";
+    term:slug "navigation";
+    term:status "active".
+<https://id.linkcite.org/iasp/note> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "note";
+    skos:notation "note"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Ancillary content tied to a point, but not necessarily a formal footnote. The most-composed role: the build recognises a fixed set of note variants (see the 'Note variants' collection), each with its own box style, written note.<variant>.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:related <https://id.linkcite.org/iasp/callout>;
+    term:alias "urn:iasp:concept:note", "iasp:delivery-role/note", "https://id.linkcite.org/iasp/note";
+    term:slug "note";
+    term:status "active".
+<https://id.linkcite.org/iasp/notice> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "notice";
+    skos:notation "notice"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Important framing information.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#notice>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-notice>;
+    term:alias "urn:iasp:concept:notice", "iasp:modifier/reader-signals-and-stance/notice", "https://id.linkcite.org/iasp/notice";
+    term:slug "notice";
+    term:status "active".
+<https://id.linkcite.org/iasp/part> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "part";
+    skos:notation "part"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Major thematic division.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#part>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-part>;
+    term:alias "urn:iasp:concept:part", "iasp:delivery-role/part", "https://id.linkcite.org/iasp/part";
+    term:slug "part";
+    term:status "active".
+<https://id.linkcite.org/iasp/prelude> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "prelude";
+    skos:notation "prelude"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.prelude). An opening note that prepares the reader for what follows.";
+    skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
+    term:opposite <https://id.linkcite.org/iasp/closing>;
+    term:alias "urn:iasp:concept:prelude", "iasp:modifier/reader-navigation/prelude", "https://id.linkcite.org/iasp/prelude";
+    term:slug "prelude";
+    term:status "active".
+<https://id.linkcite.org/iasp/provocation> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "provocation";
+    skos:notation "provocation"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Intentionally unsettling prompt.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    term:alias "urn:iasp:concept:provocation", "iasp:modifier/argument-and-reasoning/provocation", "https://id.linkcite.org/iasp/provocation";
+    term:slug "provocation";
+    term:status "active".
+<https://id.linkcite.org/iasp/qualification> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "qualification";
+    skos:notation "qualification"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Limitation or nuance.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/limitation>;
+    term:alias "urn:iasp:concept:qualification", "iasp:modifier/argument-and-reasoning/qualification", "https://id.linkcite.org/iasp/qualification";
+    term:slug "qualification";
+    term:status "active".
+<https://id.linkcite.org/iasp/reader-navigation> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "reader navigation";
+    skos:scopeNote "Modifiers that orient the reader within the book: where they are, where they came from, where they are going. Not a heading in IASP Core; groups build-supported note variants.";
+    skos:broader <https://id.linkcite.org/iasp/modifier>;
+    term:alias "urn:iasp:concept:reader-navigation", "iasp:modifier/reader-navigation", "https://id.linkcite.org/iasp/reader-navigation";
+    term:slug "reader-navigation";
+    term:status "active".
+<https://id.linkcite.org/iasp/reader-signals-and-stance> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "reader signals and stance";
+    skos:scopeNote "Modifiers that alert the reader or declare the author's epistemic or moral stance.";
+    skos:broader <https://id.linkcite.org/iasp/modifier>;
+    term:alias "urn:iasp:concept:reader-signals-and-stance", "iasp:modifier/reader-signals-and-stance", "https://id.linkcite.org/iasp/reader-signals-and-stance";
+    term:slug "reader-signals-and-stance";
+    term:status "active".
+<https://id.linkcite.org/iasp/reflection> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "reflection";
+    skos:notation "reflection"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Interpretive or contemplative pause. Example: bridge.reflection.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/reflexive>;
+    term:alias "urn:iasp:concept:reflection", "iasp:modifier/argument-and-reasoning/reflection", "https://id.linkcite.org/iasp/reflection";
+    term:slug "reflection";
+    term:status "active".
+<https://id.linkcite.org/iasp/reflexive> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "reflexive";
+    skos:altLabel "self-scrutiny";
+    skos:notation "reflexive"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.reflexive, slate ⟲ badge). Reflexive cautions: the author or reader turning the analysis on themselves.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/reflection>;
+    term:alias "urn:iasp:concept:reflexive", "iasp:modifier/reader-signals-and-stance/reflexive", "https://id.linkcite.org/iasp/reflexive";
+    term:slug "reflexive";
+    term:status "active".
+<https://id.linkcite.org/iasp/responsibility> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "responsibility";
+    skos:altLabel "accountability";
+    skos:notation "responsibility"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.responsibility, amber ⚖ badge). Responsibility or accountability framing.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    term:alias "urn:iasp:concept:responsibility", "iasp:modifier/reader-signals-and-stance/responsibility", "https://id.linkcite.org/iasp/responsibility";
+    term:slug "responsibility";
+    term:status "active".
+<https://id.linkcite.org/iasp/scope> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "scope";
+    skos:altLabel "scope note";
+    skos:notation "scope"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.scope, warm copper ◎ badge). Delimits boundaries, applicability or evidentiary thresholds.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/limitation>;
+    term:alias "urn:iasp:concept:scope", "iasp:modifier/reader-signals-and-stance/scope", "https://id.linkcite.org/iasp/scope";
+    term:slug "scope";
+    term:status "active".
+<https://id.linkcite.org/iasp/section> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "section";
+    skos:notation "section"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Subdivision within a chapter.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    term:alias "urn:iasp:concept:section", "iasp:delivery-role/section", "https://id.linkcite.org/iasp/section";
+    term:slug "section";
+    term:status "active".
+<https://id.linkcite.org/iasp/series> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "series";
+    skos:notation "series"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Optional super-division above parts; use only if helpful. Naming is configurable (see Part Naming).";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    term:alias "urn:iasp:concept:series", "iasp:delivery-role/series", "https://id.linkcite.org/iasp/series";
+    term:slug "series";
+    term:status "active".
+<https://id.linkcite.org/iasp/sidebar> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "sidebar";
+    skos:altLabel "aside", "sidebar-block";
+    skos:notation "sidebar"^^<urn:iasp:datatype:pandoc-class>, "aside"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Optional digression or parallel track. Common compositions: sidebar.example, sidebar.background. Builds map it to epub:type aside and ARIA role complementary; .sidebar-block gives the full-width badge form.";
+    skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:related <https://id.linkcite.org/iasp/callout>;
+    skos:closeMatch <https://www.w3.org/TR/wai-aria-1.2/#complementary>;
+    term:alias "urn:iasp:concept:sidebar", "iasp:delivery-role/sidebar", "https://id.linkcite.org/iasp/sidebar";
+    term:slug "sidebar";
+    term:status "active".
+<https://id.linkcite.org/iasp/sidebar-inline> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "sidebar-inline";
+    skos:altLabel "inline sidebar";
+    skos:notation "sidebar-inline"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension. A sidebar that sits inside the prose, with a glyph on its first line rather than a badge header.";
+    skos:broader <https://id.linkcite.org/iasp/sidebar>;
+    term:alias "urn:iasp:concept:sidebar-inline", "iasp:delivery-role/sidebar/sidebar-inline", "https://id.linkcite.org/iasp/sidebar-inline";
+    term:slug "sidebar-inline";
+    term:status "active".
+<https://id.linkcite.org/iasp/synthesis> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "synthesis";
+    skos:notation "synthesis"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Integration of ideas. As a note variant (note.synthesis, green ⊕ badge): a block that integrates multiple strands into a single takeaway.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/integration>;
+    term:alias "urn:iasp:concept:synthesis", "iasp:modifier/argument-and-reasoning/synthesis", "https://id.linkcite.org/iasp/synthesis";
+    term:slug "synthesis";
+    term:status "active".
+<https://id.linkcite.org/iasp/thesis> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "thesis";
+    skos:notation "thesis"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Central claim. Example: section.thesis, to mark a major move.";
+    skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
+    skos:related <https://id.linkcite.org/iasp/claim>;
+    term:alias "urn:iasp:concept:thesis", "iasp:modifier/argument-and-reasoning/thesis", "https://id.linkcite.org/iasp/thesis";
+    term:slug "thesis";
+    term:status "active".
+<https://id.linkcite.org/iasp/transition> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "transition";
+    skos:notation "transition"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.transition, inline ⇥ glyph). Hand-off moments, scene shifts or narrative pivots.";
+    skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
+    skos:related <https://id.linkcite.org/iasp/bridge>;
+    term:alias "urn:iasp:concept:transition", "iasp:modifier/reader-navigation/transition", "https://id.linkcite.org/iasp/transition";
+    term:slug "transition";
+    term:status "active".
+<https://id.linkcite.org/iasp/uncertainty> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "uncertainty";
+    skos:notation "uncertainty"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Epistemic humility.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    term:alias "urn:iasp:concept:uncertainty", "iasp:modifier/reader-signals-and-stance/uncertainty", "https://id.linkcite.org/iasp/uncertainty";
+    term:slug "uncertainty";
+    term:status "active".
+<https://id.linkcite.org/iasp/usage> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "usage";
+    skos:altLabel "how to apply this";
+    skos:notation "usage"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Build extension (note.usage, steel-blue ⚙ badge). Guidance on how to apply a framework or idea.";
+    skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    term:alias "urn:iasp:concept:usage", "iasp:modifier/exposition-and-support/usage", "https://id.linkcite.org/iasp/usage";
+    term:slug "usage";
+    term:status "active".
+<https://id.linkcite.org/iasp/warning> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "warning";
+    skos:notation "warning"^^<urn:iasp:datatype:pandoc-class>;
+    skos:scopeNote "Risk, harm or moral alert. As a note variant (note.warning) it renders with a warning badge.";
+    skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:related <https://id.linkcite.org/iasp/caution>, <https://id.linkcite.org/iasp/misuse>;
+    term:alias "urn:iasp:concept:warning", "iasp:modifier/reader-signals-and-stance/warning", "https://id.linkcite.org/iasp/warning";
+    term:slug "warning";
+    term:status "active".
+<https://id.linkcite.org/iasp/collections/delivery-order> a skos:OrderedCollection;
+    skos:prefLabel "Delivery roles in reading order";
+    term:scheme <https://id.linkcite.org/iasp/scheme>;
+    term:slug "delivery-order";
+    term:owner "iasp";
+    term:kind "profile";
+    dct:description "IASP Core delivery roles in the order Semantic Vocabulary §6 lists them: framing, structural divisions from largest to smallest, connective and parallel text, then ancillary material.";
+    skos:member <https://id.linkcite.org/iasp/front-matter>, <https://id.linkcite.org/iasp/series>, <https://id.linkcite.org/iasp/part>, <https://id.linkcite.org/iasp/chapter>, <https://id.linkcite.org/iasp/section>, <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>, <https://id.linkcite.org/iasp/footnote>, <https://id.linkcite.org/iasp/endnotes>, <https://id.linkcite.org/iasp/appendix>;
+    skos:memberList _:n3-0.
+_:n3-0 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-1.
+_:n3-1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-2.
+_:n3-2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-3.
+_:n3-3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-4.
+_:n3-4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-5.
+_:n3-5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-6.
+_:n3-6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-7.
+_:n3-7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-8.
+_:n3-8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-9.
+_:n3-9 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-10.
+_:n3-10 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-11.
+_:n3-11 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
+<https://id.linkcite.org/iasp/collections/core> a skos:Collection;
+    skos:prefLabel "IASP Core";
+    term:scheme <https://id.linkcite.org/iasp/scheme>;
+    term:slug "core";
+    term:owner "iasp";
+    term:kind "profile";
+    dct:description "The terms defined in IASP Core (Semantic Vocabulary §6–7): twelve delivery roles and twenty-one modifiers. Everything else in the scheme is a build extension or a grouping concept.";
+    skos:member <https://id.linkcite.org/iasp/front-matter>, <https://id.linkcite.org/iasp/series>, <https://id.linkcite.org/iasp/part>, <https://id.linkcite.org/iasp/chapter>, <https://id.linkcite.org/iasp/section>, <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>, <https://id.linkcite.org/iasp/footnote>, <https://id.linkcite.org/iasp/endnotes>, <https://id.linkcite.org/iasp/appendix>, <https://id.linkcite.org/iasp/thesis>, <https://id.linkcite.org/iasp/claim>, <https://id.linkcite.org/iasp/counterpoint>, <https://id.linkcite.org/iasp/qualification>, <https://id.linkcite.org/iasp/limitation>, <https://id.linkcite.org/iasp/implication>, <https://id.linkcite.org/iasp/synthesis>, <https://id.linkcite.org/iasp/reflection>, <https://id.linkcite.org/iasp/provocation>, <https://id.linkcite.org/iasp/example>, <https://id.linkcite.org/iasp/case-study>, <https://id.linkcite.org/iasp/analogy>, <https://id.linkcite.org/iasp/background>, <https://id.linkcite.org/iasp/definition>, <https://id.linkcite.org/iasp/gloss>, <https://id.linkcite.org/iasp/insight>, <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/caution>, <https://id.linkcite.org/iasp/notice>, <https://id.linkcite.org/iasp/assumption>, <https://id.linkcite.org/iasp/uncertainty>.
+<https://id.linkcite.org/iasp/collections/note-variants> a skos:Collection;
+    skos:prefLabel "Note variants";
+    term:scheme <https://id.linkcite.org/iasp/scheme>;
+    term:slug "note-variants";
+    term:owner "iasp";
+    term:kind "profile";
+    dct:description "Modifiers the build recognises after note (note.<variant>), each with its own box environment and badge or glyph: the keys of NOTE_VARIANT_CONFIG in iasp_tooling/lua/iasp-semantics.lua. Other modifiers composed with note still render, as a plain note box.";
+    skos:member <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/transition>, <https://id.linkcite.org/iasp/contrast>, <https://id.linkcite.org/iasp/synthesis>, <https://id.linkcite.org/iasp/integration>, <https://id.linkcite.org/iasp/reflexive>, <https://id.linkcite.org/iasp/context>, <https://id.linkcite.org/iasp/insight>, <https://id.linkcite.org/iasp/idea>, <https://id.linkcite.org/iasp/insight-major>, <https://id.linkcite.org/iasp/usage>, <https://id.linkcite.org/iasp/methodology>, <https://id.linkcite.org/iasp/diagnostic>, <https://id.linkcite.org/iasp/checklist>, <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/misuse>, <https://id.linkcite.org/iasp/disclosure>, <https://id.linkcite.org/iasp/scope>, <https://id.linkcite.org/iasp/responsibility>, <https://id.linkcite.org/iasp/breadcrumb>, <https://id.linkcite.org/iasp/navigation>, <https://id.linkcite.org/iasp/prelude>, <https://id.linkcite.org/iasp/closing>.
+
+<https://id.linkcite.org/iasp/scheme> <http://www.w3.org/2002/07/owl#versionInfo> "0.1".
