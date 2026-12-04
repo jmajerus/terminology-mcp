@@ -209,3 +209,5 @@ in them are sample data.
 ## Licence
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md), as for corpus-mcp and quote-mcp.
+
+That covers the code. A vocabulary exported to `vocabularies/` has its own licence, stated by `dct:license` on its scheme: `vocabularies/iasp.ttl` is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

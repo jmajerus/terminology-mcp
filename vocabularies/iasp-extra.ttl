@@ -1,6 +1,10 @@
 # Appended to iasp.ttl by: node tools/export_skos.mjs iasp vocabularies/iasp.ttl --version-info 0.1 --append vocabularies/iasp-extra.ttl
 # Statements the store does not model.
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
+@prefix dct: <http://purl.org/dc/terms/>.
+
+# The vocabulary's license, wherever it is published. Not the license of this repository's code.
+<https://id.linkcite.org/iasp/scheme> dct:license <https://creativecommons.org/licenses/by/4.0/>.
 
 <https://id.linkcite.org/iasp/datatypes/class-token> a rdfs:Datatype;
     rdfs:label "IASP class token";
