@@ -651,30 +651,30 @@
     term:kind "profile";
     dct:description "The IASP Core delivery roles in a conventional order for listing them: framing, structural divisions from largest to smallest, connective and parallel text, then ancillary material. The order is for presentation only; it does not say where the roles occur in a book.";
     skos:member <https://id.linkcite.org/iasp/front-matter>, <https://id.linkcite.org/iasp/series>, <https://id.linkcite.org/iasp/part>, <https://id.linkcite.org/iasp/chapter>, <https://id.linkcite.org/iasp/section>, <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>, <https://id.linkcite.org/iasp/footnote>, <https://id.linkcite.org/iasp/endnotes>, <https://id.linkcite.org/iasp/appendix>;
-    skos:memberList _:n3-60.
-_:n3-60 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-61.
-_:n3-61 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-62.
-_:n3-62 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-63.
-_:n3-63 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-64.
-_:n3-64 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-65.
-_:n3-65 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-66.
-_:n3-66 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-67.
-_:n3-67 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-68.
-_:n3-68 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-69.
-_:n3-69 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-70.
-_:n3-70 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-71.
-_:n3-71 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
+    skos:memberList _:n3-114.
+_:n3-114 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-115.
+_:n3-115 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-116.
+_:n3-116 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-117.
+_:n3-117 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-118.
+_:n3-118 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-119.
+_:n3-119 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-120.
+_:n3-120 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-121.
+_:n3-121 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-122.
+_:n3-122 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-123.
+_:n3-123 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-124.
+_:n3-124 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-125.
+_:n3-125 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
     <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
 <https://id.linkcite.org/iasp/collections/core> a skos:Collection;
     skos:prefLabel "IASP Core";
@@ -682,7 +682,7 @@ _:n3-71 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.
     term:slug "core";
     term:owner "iasp";
     term:kind "profile";
-    dct:description "The terms defined in IASP Core (Semantic Vocabulary §6–7): twelve delivery roles and twenty-one modifiers. Everything else in the scheme is a build extension or a grouping concept.";
+    dct:description "The terms defined in IASP Core (https://github.com/jmajerus/iasp/blob/main/core.md, §6–7): twelve delivery roles and twenty-one modifiers. Everything else in the scheme is a build extension or a grouping concept.";
     skos:member <https://id.linkcite.org/iasp/front-matter>, <https://id.linkcite.org/iasp/series>, <https://id.linkcite.org/iasp/part>, <https://id.linkcite.org/iasp/chapter>, <https://id.linkcite.org/iasp/section>, <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>, <https://id.linkcite.org/iasp/footnote>, <https://id.linkcite.org/iasp/endnotes>, <https://id.linkcite.org/iasp/appendix>, <https://id.linkcite.org/iasp/thesis>, <https://id.linkcite.org/iasp/claim>, <https://id.linkcite.org/iasp/counterpoint>, <https://id.linkcite.org/iasp/qualification>, <https://id.linkcite.org/iasp/limitation>, <https://id.linkcite.org/iasp/implication>, <https://id.linkcite.org/iasp/synthesis>, <https://id.linkcite.org/iasp/reflection>, <https://id.linkcite.org/iasp/provocation>, <https://id.linkcite.org/iasp/example>, <https://id.linkcite.org/iasp/case-study>, <https://id.linkcite.org/iasp/analogy>, <https://id.linkcite.org/iasp/background>, <https://id.linkcite.org/iasp/definition>, <https://id.linkcite.org/iasp/gloss>, <https://id.linkcite.org/iasp/insight>, <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/caution>, <https://id.linkcite.org/iasp/notice>, <https://id.linkcite.org/iasp/assumption>, <https://id.linkcite.org/iasp/uncertainty>.
 <https://id.linkcite.org/iasp/collections/note-variants> a skos:Collection;
     skos:prefLabel "Note variants";
@@ -690,7 +690,7 @@ _:n3-71 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.
     term:slug "note-variants";
     term:owner "iasp";
     term:kind "profile";
-    dct:description "Modifiers the build recognises after note (note.<variant>), each with its own box environment and badge or glyph: the keys of NOTE_VARIANT_CONFIG in iasp_tooling/lua/iasp-semantics.lua. Other modifiers composed with note still render, as a plain note box.";
+    dct:description "Modifiers the build recognises after note (note.<variant>), each with its own box environment and badge or glyph: the keys of NOTE_VARIANT_CONFIG in iasp_tooling/lua/iasp-semantics.lua in iasp-build (https://github.com/jmajerus/iasp-build). Other modifiers composed with note still render, as a plain note box.";
     skos:member <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/transition>, <https://id.linkcite.org/iasp/contrast>, <https://id.linkcite.org/iasp/synthesis>, <https://id.linkcite.org/iasp/integration>, <https://id.linkcite.org/iasp/reflexive>, <https://id.linkcite.org/iasp/context>, <https://id.linkcite.org/iasp/insight>, <https://id.linkcite.org/iasp/idea>, <https://id.linkcite.org/iasp/insight-major>, <https://id.linkcite.org/iasp/usage>, <https://id.linkcite.org/iasp/methodology>, <https://id.linkcite.org/iasp/diagnostic>, <https://id.linkcite.org/iasp/checklist>, <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/misuse>, <https://id.linkcite.org/iasp/disclosure>, <https://id.linkcite.org/iasp/scope>, <https://id.linkcite.org/iasp/responsibility>, <https://id.linkcite.org/iasp/breadcrumb>, <https://id.linkcite.org/iasp/navigation>, <https://id.linkcite.org/iasp/prelude>, <https://id.linkcite.org/iasp/closing>.
 
 <https://id.linkcite.org/iasp/scheme> <http://www.w3.org/2002/07/owl#versionInfo> "0.1".
