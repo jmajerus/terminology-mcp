@@ -217,8 +217,8 @@ What visitors get:
 
 - **Reads:** every page and every `GET` read, including SKOS export and
   pinned historical reads.
-- **Email addresses** in JSON responses, such as proposers and change
-  authors, read "an editor".
+- **Email addresses** in JSON responses and SKOS exports, such as proposers
+  and change authors, read "an editor" ("redacted" inside an exported IRI).
 - **Refused with 401:**
   - writes: every non-`GET` request, including import and operation
     previews, so a visitor can't make the server fetch a SPARQL endpoint;

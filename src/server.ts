@@ -39,9 +39,17 @@ function numberParam(url: URL, name: string): number | undefined {
     throw new DomainError(400, `${name} must be a nonnegative integer.`);
   return Number(raw);
 }
+/** A decoded path segment; a malformed escape (%E0%A4%A) is the caller's mistake, not a server error. */
+function segment(raw: string): string {
+  try { return decodeURIComponent(raw); } catch { throw new DomainError(400, 'The address has a malformed % escape.'); }
+}
 // Responses to anonymous visitors, whose JSON hides email addresses (change authors and proposers).
 const redacted = new WeakSet<ServerResponse>();
 const EMAIL = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[a-z]{2,}/gi;
+/** Turtle without email addresses. Inside an IRI the replacement has no space, so the file still parses. */
+const IRI_OR_EMAIL = new RegExp(`<[^<>"{}|^\`\\\\\\s]*>|${EMAIL.source}`, 'gi');
+const redactTurtle = (turtle: string) => turtle.replace(IRI_OR_EMAIL, match =>
+  match.startsWith('<') ? match.replace(EMAIL, 'redacted') : 'an editor');
 function json(res: ServerResponse, status: number, value: unknown) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(redacted.has(res) ? JSON.stringify(value, (_key, item) => typeof item === 'string' ? item.replace(EMAIL, 'an editor') : item)
@@ -110,10 +118,10 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         const at = numberParam(url, 'at');
         const exportMatch = url.pathname.match(/^\/api\/schemes\/([^/]+)\/skos$/);
         if (exportMatch && req.method === 'GET') {
-          const data = await exportSkos(store, decodeURIComponent(exportMatch[1]), at);
+          const data = await exportSkos(store, segment(exportMatch[1]), at);
           res.writeHead(200, { 'Content-Type': 'text/turtle; charset=utf-8', 'Cache-Control': 'no-store',
             'Content-Disposition': 'attachment; filename="taxonomy.ttl"' });
-          res.end(data); return;
+          res.end(visitor ? redactTurtle(data) : data); return;
         }
         if (req.method === 'POST' && url.pathname === '/api/imports/schemes') {
           const input = z.object({ format: z.enum(['turtle', 'sparql', 'graph-json']), data: z.string().optional(),
@@ -143,7 +151,7 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         const operation = url.pathname.match(/^\/api\/terms\/([^/]+)\/operations\/(preview|apply)$/);
         if (operation && req.method === 'POST') {
           const input = await body(req);
-          const run = () => store.operate(decodeURIComponent(operation[1]), input);
+          const run = () => store.operate(segment(operation[1]), input);
           json(res, 200, operation[2] === 'preview' ? store.preview(run) : run()); return;
         }
         if (req.method === 'GET' && url.pathname === '/api/state') {
@@ -155,7 +163,7 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         }
         const slugMatch = url.pathname.match(/^\/api\/schemes\/([^/]+)\/slugs\/([^/]+)$/);
         if (slugMatch && req.method === 'GET') {
-          json(res, 200, store.slugLookup(decodeURIComponent(slugMatch[1]), decodeURIComponent(slugMatch[2]),
+          json(res, 200, store.slugLookup(segment(slugMatch[1]), segment(slugMatch[2]),
             { parent: url.searchParams.get('parent') ?? undefined, depth: numberParam(url, 'depth') }, at)); return;
         }
         if (req.method === 'GET' && url.pathname === '/api/graph') {
@@ -207,7 +215,7 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         }
         const setMatch = url.pathname.match(/^\/api\/sets\/([^/]+)(?:\/(expand|preview|graph))?$/);
         if (setMatch && setMatch[2] !== 'preview' && req.method === 'GET') {
-          const id = decodeURIComponent(setMatch[1]);
+          const id = segment(setMatch[1]);
           if (setMatch[2] === 'graph') { json(res, 200, { ...conceptGraph(store, { set: id, at }), set: store.conceptSet(id, at) }); return; }
           json(res, 200, setMatch[2] === 'expand' ? store.expandSet(id, at) : { set: store.conceptSet(id, at), version: at ?? store.version }); return;
         }
@@ -215,7 +223,7 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
           if (setMatch?.[2] === 'expand' || setMatch?.[2] === 'graph') throw new DomainError(404, 'API route not found.');
           const input = z.object({ set: z.unknown().optional(), expectedVersion: z.number().int().nonnegative() }).strict().parse(await body(req, 2 * 1024 * 1024));
           const newPreview = url.pathname === '/api/sets/preview';
-          const id = setMatch && !newPreview ? decodeURIComponent(setMatch[1]) : undefined;
+          const id = setMatch && !newPreview ? segment(setMatch[1]) : undefined;
           const isPreview = newPreview || setMatch?.[2] === 'preview';
           if ((isPreview && req.method !== 'POST') || (!id && !isPreview && req.method !== 'POST') ||
               (id && !isPreview && !['PATCH', 'DELETE'].includes(req.method ?? '')))
@@ -236,33 +244,33 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         }
         const schemeMatch = url.pathname.match(/^\/api\/schemes\/([^/]+)$/);
         if (schemeMatch && req.method === 'PATCH') {
-          json(res, 200, { scheme: store.updateScheme(decodeURIComponent(schemeMatch[1]), await body(req)), version: store.version }); return;
+          json(res, 200, { scheme: store.updateScheme(segment(schemeMatch[1]), await body(req)), version: store.version }); return;
         }
         if (req.method === 'GET' && url.pathname === '/api/subscribers') {
           json(res, 200, { log: store.logId, version: store.version, subscribers: store.subscribers() }); return;
         }
         const subscriberMatch = url.pathname.match(/^\/api\/subscribers\/([^/]+)(\/progress)?$/);
         if (subscriberMatch && req.method === 'GET' && !subscriberMatch[2]) {
-          json(res, 200, store.subscriber(decodeURIComponent(subscriberMatch[1]))); return;
+          json(res, 200, store.subscriber(segment(subscriberMatch[1]))); return;
         }
         if (subscriberMatch && req.method === 'POST' && subscriberMatch[2]) {
-          json(res, 200, store.reportProgress(decodeURIComponent(subscriberMatch[1]), await body(req))); return;
+          json(res, 200, store.reportProgress(segment(subscriberMatch[1]), await body(req))); return;
         }
         if (req.method === 'POST' && url.pathname === '/api/terms') {
           json(res, 201, { term: store.addTerm(await body(req)), version: store.version });
           return;
         }
         const memberships = url.pathname.match(/^\/api\/terms\/([^/]+)\/collections$/);
-        if (memberships && req.method === 'GET') { json(res, 200, store.termCollections(decodeURIComponent(memberships[1]), at)); return; }
+        if (memberships && req.method === 'GET') { json(res, 200, store.termCollections(segment(memberships[1]), at)); return; }
         const match = url.pathname.match(/^\/api\/terms\/([^/]+)$/);
         if (match && req.method === 'GET') {
-          const term = store.lookup(decodeURIComponent(match[1]), at);
+          const term = store.lookup(segment(match[1]), at);
           json(res, 200, { term, connections: graphEdges(store.terms(undefined, at)).filter(edge => edge.from === term.id)
             .map(edge => ({ type: edge.type, target: edge.to })), version: at ?? store.version, head: store.version });
           return;
         }
         if (match && req.method === 'PATCH') {
-          json(res, 200, { term: store.editTerm(decodeURIComponent(match[1]), await body(req)), version: store.version });
+          json(res, 200, { term: store.editTerm(segment(match[1]), await body(req)), version: store.version });
           return;
         }
         throw new DomainError(404, 'API route not found.');
