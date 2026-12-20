@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { generateKeyPair, SignJWT, createLocalJWKSet, exportJWK } from 'jose';
 import { authorizeRequest, type RequestAccessConfig } from '../src/access.js';
+import { readRdf } from '../src/skos.js';
 import { Store } from '../src/store.js';
 import { createApp } from '../src/server.js';
 
@@ -157,4 +158,26 @@ test('a proxied request is served under its own HTTPS hostname; direct requests 
   assert.equal((await send({ ...owner, Origin: 'https://evil.example' }, scheme)).status, 403);
   assert.equal((await send({ ...owner, Origin: 'http://vocabulary.example' }, scheme)).status, 403);
   assert.equal((await send({ ...owner, Origin: 'https://vocabulary.example' }, scheme)).status, 201);
+});
+
+test('a visitor\'s SKOS export hides email addresses and is still valid Turtle; malformed escapes are 400', async t => {
+  const store = new Store(':memory:');
+  store.addScheme({ id: 'subjects', label: 'Subjects', hierarchy: 'tree' });
+  store.addTerm({ scheme: 'subjects', label: 'Sciences', scopeNote: 'Ask "Ann"\nann@example.org, or <bob@example.org>.',
+    sourceUri: 'mailto:carol@example.org' });
+  const server = createApp(store, { access: config, accessKeys: keys });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  t.after(async () => { await new Promise<void>(resolve => server.close(() => resolve())); store.close(); });
+  const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+  const get = (path: string, headers: Record<string, string> = {}) => fetch(base + path, { headers });
+  const path = '/api/schemes/subjects/skos', visitor = { 'cf-ray': 'test' };
+  const full = await (await get(path)).text(), hidden = await (await get(path, visitor)).text();
+  for (const name of ['ann', 'bob', 'carol']) {
+    assert.ok(full.includes(`${name}@example.org`), name);
+    assert.ok(!hidden.includes(`${name}@`), name);
+  }
+  assert.ok(hidden.includes('an editor') && hidden.includes('<mailto:redacted>'));
+  assert.equal([...await readRdf(hidden)].length, [...await readRdf(full)].length);
+  for (const bad of ['/api/terms/%E0%A4%A', '/api/schemes/%/skos', '/api/sets/%zz/expand'])
+    assert.equal((await get(bad, visitor)).status, 400, bad);
 });

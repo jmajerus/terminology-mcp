@@ -19,7 +19,8 @@ credentials, through the visitors' hostname. To report progress or propose terms
 needs an Access identity that names a user. Cloudflare Access service tokens
 aren't accepted yet: their assertions carry no subject, which the server
 requires. Until that changes, report from the LAN. Signed-out reads see email addresses, such as change authors and
-proposers, as "an editor"; nothing else in the data differs. See
+proposers, as "an editor", or as "redacted" inside an IRI in a SKOS export;
+nothing else in the data differs. See
 [deployment](deployment.md#public-read-only) for the setup.
 
 ## A subscriber's loop
