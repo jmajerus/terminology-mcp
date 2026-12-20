@@ -139,7 +139,9 @@ related and opposite concepts. New schemes can use a flat graph structure;
 and atomic apply. See [concept graphs](docs/concept-graphs.md).
 
 Set `TERMINOLOGY_DB` to choose a database path, `PORT` to change the port,
-or `HOST` to change the bind address. The server binds to `127.0.0.1` by default. No external services or credentials are needed.
+or `HOST` to change the bind address. A read-only copy of the site for visitors
+runs on port 8001; `TERMINOLOGY_PUBLIC_PORT` changes it, and `off` closes it.
+The server binds to `127.0.0.1` by default. No external services or credentials are needed.
 
 For a Debian LXC host accessed through SSH, see [deployment](docs/deployment.md).
 VS Code recommends the same Task Buttons and Status Probe extensions used by

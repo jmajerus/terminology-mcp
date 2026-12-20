@@ -190,22 +190,32 @@ the server decides what each one may do:
 
 ### Public read-only
 
-To let anyone browse the vocabulary, give visitors a hostname of their own.
-Leave the owner's hostname, with MCP and its Managed OAuth, as it is: that's
-where you edit, as with the sibling apps. Everything is set up in Cloudflare:
+Visitors have a port of their own, 8001, as in the sibling services. It serves
+the same pages and data, but everyone on it is a read-only visitor: it ignores
+Access assertions and has no LAN exception, so nothing that reaches only this
+port can edit, whatever headers it sends. `TERMINOLOGY_PUBLIC_PORT` in the env
+file changes the port; `off` closes it.
+
+Give visitors a hostname of their own, routed to that port. Leave the owner's
+hostname, with MCP and its Managed OAuth, as it is: that's where you edit, as
+with the sibling apps.
 
 | Hostname | Tunnel route | Access | Used for |
 | --- | --- | --- | --- |
-| `vocabulary.majerus.us` | `http://terminology-mcp.localdomain:8000` | **Bypass** for **Everyone** | Reading, by anyone |
-| `terminology-mcp.majerus.us` | the same | Owner only | Editing and MCP |
+| `vocabulary.majerus.us` | `http://terminology-mcp.localdomain:8001` | None | Reading, by anyone |
+| `terminology-mcp.majerus.us` | `http://terminology-mcp.localdomain:8000` | Owner only | Editing and MCP |
 
-1. Add the visitors' hostname as a public hostname on the tunnel, routed to
-   the same service. Don't redirect it to the owner's hostname: a redirect
-   sends visitors to its login.
-2. In Cloudflare Zero Trust (Access → Applications), add an application for
-   the visitors' hostname with a **Bypass** policy for **Everyone**, and
-   check the policy is assigned to the application.
-3. Check with `curl -s https://vocabulary.majerus.us/api/viewer`, which
+1. Check `http://terminology-mcp.localdomain:8001/` on the LAN.
+2. Add the visitors' hostname as a public hostname on the tunnel, routed to
+   port 8001. Don't redirect it to the owner's hostname: a redirect sends
+   visitors to its login.
+3. No Access application should ask visitors to sign in. If a wildcard
+   application covers the hostname, add one for the hostname itself with a
+   **Bypass** policy for **Everyone**.
+4. If the public tunnel has a connector of its own, let it reach port 8001 and
+   block it from port 8000. Port 8000 trusts direct requests from private
+   addresses, so a connector that can reach it could edit without signing in.
+5. Check with `curl -s https://vocabulary.majerus.us/api/viewer`, which
    should answer `{"canEdit":false,"via":"public"}`.
 
 Optionally, set `TERMINOLOGY_EDIT_URL=https://terminology-mcp.majerus.us` in
@@ -229,8 +239,9 @@ What visitors get:
 
 What protects editing:
 
-- **No sign-in on the visitors' hostname.** Access forwards no assertion
-  under the Bypass, and the server doesn't treat the `CF_Authorization`
+- **A separate port.** Port 8001 refuses every write, whoever asks.
+- **No sign-in on the visitors' hostname.** If it's routed to port 8000
+  instead, Access forwards no assertion under a Bypass, and the server doesn't treat the `CF_Authorization`
   cookie as one.
 - **Assertions:** a request that carries an assertion must have a valid one,
   or it is refused with 403.

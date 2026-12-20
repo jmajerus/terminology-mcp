@@ -1,3 +1,15 @@
+/** The read-only public listener's port: TERMINOLOGY_PUBLIC_PORT, 8001 by default as in the sibling services, or null for none. */
+export function publicPort(value: string | undefined, mainPort: number): number | null {
+  const raw = value?.trim();
+  // An instance whose own port is 8001 (a second local copy, say) simply has no public listener by default.
+  if (!raw) return mainPort === 8001 ? null : 8001;
+  if (raw.toLowerCase() === 'off') return null;
+  const port = Number(raw);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('TERMINOLOGY_PUBLIC_PORT must be off or between 1 and 65535.');
+  if (port === mainPort) throw new Error('TERMINOLOGY_PUBLIC_PORT must differ from PORT.');
+  return port;
+}
+
 const loopback = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 export function allowedOrigins(values: string[] = []): Map<string, string> {

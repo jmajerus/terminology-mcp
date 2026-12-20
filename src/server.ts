@@ -50,7 +50,9 @@ function json(res: ServerResponse, status: number, value: unknown) {
 
 export function createApp(store: Store, options: { demo?: boolean; origins?: string[]; deploymentFile?: string;
   access?: RequestAccessConfig; accessKeys?: JWTVerifyGetKey; editUrl?: string; wordnet?: WordnetLookup; wordnetSearch?: WordnetSearch; wikidata?: WikidataLookup;
-  conceptClusters?: CcLookup; conceptClustersSearch?: CcSearch } = {}) {
+  conceptClusters?: CcLookup; conceptClustersSearch?: CcSearch;
+  /** Every caller is a read-only visitor, whatever address, hostname or assertion the request carries. */
+  publicOnly?: boolean } = {}) {
   const origins = allowedOrigins(options.origins);
   const access = options.access ?? requestAccessConfig({}, ['terminology-mcp', 'terminology-mcp.localdomain']);
   return createServer(async (req, res) => {
@@ -59,11 +61,12 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
     try {
       // Cloudflare only routes the hostnames configured there, so a proxied request is served under its own (HTTPS)
       // hostname; the allowlist guards direct LAN requests against DNS rebinding.
-      const origin = requestOrigin(req.headers.host, origins) ?? (proxiedRequest(req) ? requestOrigin(req.headers.host, new Map(), 'https:') : null);
+      // A public-only listener has nothing to guard, so it answers to any well-formed hostname.
+      const origin = requestOrigin(req.headers.host, origins) ?? (options.publicOnly || proxiedRequest(req) ? requestOrigin(req.headers.host, new Map(), 'https:') : null);
       if (!origin) throw new DomainError(403, 'This host is not configured for the editor.');
       const url = new URL(req.url ?? '/', origin);
       if (url.origin !== origin) throw new DomainError(403, 'Request URL does not match its Host header.');
-      const identity = await authorizeRequest(req, url.pathname, access, options.accessKeys);
+      const identity = options.publicOnly ? { via: 'public' as const } : await authorizeRequest(req, url.pathname, access, options.accessKeys);
       // Over Access the verified identity names the author; LAN callers name themselves.
       const caller = identity.via === 'access' ? identity.email ?? identity.subject : undefined;
       const visitor = identity.via === 'public';

@@ -11,7 +11,7 @@ shows how far each one has got. Usage reports, gates and leases are planned
 | From | Reads (`GET`) | Progress reports, proposals, MCP |
 | --- | --- | --- |
 | The LAN, naming the LAN host (`http://terminology-mcp.localdomain:8000`) | Open | Open; the caller names itself |
-| The visitors' hostname (`vocabulary.majerus.us`) | Open | Refused with 401 |
+| The visitors' hostname (`vocabulary.majerus.us`), or port 8001 on the LAN | Open | Refused with 401 |
 | The owner's hostname (`terminology-mcp.majerus.us`), through Cloudflare Access | Allowed | Allowed; the verified email or subject names the caller |
 
 A consumer off the LAN can therefore follow the changelog without
