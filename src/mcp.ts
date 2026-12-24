@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import type { Store } from './store.js';
-import { DomainError, termIri, type TermView } from './model.js';
+import { conceptSetSchema, createTermSchema, DomainError, linkSchema, slugify, slugSchema, termIri, type ConceptSet, type TermView } from './model.js';
 import { conceptGraph, graphEdges, graphTypes } from './graph.js';
 import { exportSkos } from './skos.js';
 import { notice, type TermKeys } from './keys.js';
@@ -15,6 +15,12 @@ const ref = z.string().min(1).max(2000).describe('Stable term ID, exact alias (i
 const scheme = z.string().min(1).max(200).optional();
 const page = { offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(200).default(50) };
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+/** The tools that edit a scheme under construction. They change what is there, so clients should treat them as destructive. */
+const edits = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
+const agent = z.string().trim().min(1).max(200).describe('Who is editing, e.g. "claude:peace-studies". The changelog, which visitors can read, keeps it with each change, beside the identity you signed in with.');
+const expectedVersion = z.number().int().nonnegative().describe('The version your last read returned. The edit is refused if anything changed since; read again before retrying.');
+const reason = z.string().trim().max(2000).default('').describe('Why, for the changelog. Visitors can read it.');
+const openOnly = 'Works only in a scheme whose underConstruction is true (see list_schemes), which only the owner sets; elsewhere use propose_term. Consumers such as the public quotes site follow each change within about a minute. ';
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase();
 /** A term with its concept key (scheme:slug), the form to reuse in later calls. */
 const keyed = (keys: TermKeys) => <T extends TermView>(term: T) => ({ ...term, key: keys.key(term) });
@@ -57,7 +63,9 @@ async function run(work: () => unknown | Promise<unknown>): Promise<CallToolResu
       throw new DomainError(413, 'Result exceeds 1 MiB. Narrow the selection or use a smaller page; use the REST SKOS export for large schemes.');
     return { content: [{ type: 'text', text }], structuredContent: value };
   } catch (error) {
-    if (!(error instanceof DomainError)) console.error('MCP tool failed:', error);
+    if (!(error instanceof DomainError || error instanceof z.ZodError)) console.error('MCP tool failed:', error);
+    if (error instanceof z.ZodError) return { isError: true, content: [{ type: 'text',
+      text: error.issues.map(issue => `${issue.path.join('.') || 'Input'}: ${issue.message}`).join('; ') }] };
     const text = !(error instanceof DomainError) ? 'An unexpected error occurred. See the server log.'
       : error.details ? `${error.message}\n${JSON.stringify(error.details)}` : error.message;
     return { isError: true, content: [{ type: 'text', text }] };
@@ -70,10 +78,11 @@ export function createMcpServer(store: Store, options: { caller?: string; wordne
   const server = new McpServer({ name: 'terminology-mcp', version: '0.1.0' }, { instructions:
     'Read the master terminology vocabulary. Start with search_terms (list_schemes, in another portal, lists the schemes), then use stable IDs or concept keys (scheme:slug, e.g. human-work:conflict) for lookup, graphs and concept sets. '
     + 'A term reference is tried as a stable ID, then an exact alias, then scheme:slug; each term carries its key. '
-    + 'Every tool is read-only except propose_term, in another portal, which adds a provisional term for the owner to review. Results carry a changelog version; pass at to keep multi-call reads consistent. '
+    + 'Most tools only read. propose_term, in another portal, adds a provisional term for the owner to review. '
+    + 'While the owner has marked a scheme under construction (underConstruction in list_schemes), edit_term, add_term, set_relation, restructure_term and save_set edit it directly; elsewhere they are refused. Results carry a changelog version; pass at to keep multi-call reads consistent. '
     + 'Broader/narrower form an acyclic hierarchy; related/opposite are symmetric network edges and do not imply subsumption. '
     + 'Retired terms retain their IDs, aliases and replacements. Tree paths are aliases; graph/poly terms have no single path. '
-    + 'Page through search/list/expansion results using nextOffset, retaining version. Editing and import application use the web editor.' });
+    + 'Page through search/list/expansion results using nextOffset, retaining version. All other editing, and imports, use the web editor.' });
   const version = (n?: number) => { const v = n ?? store.version; store.schemes(v); return v; };
   const requireScheme = (id: string | undefined, v: number) => {
     if (id && !store.schemes(v).some(s => s.id === id)) throw new DomainError(404, 'Scheme not found at this version.');
@@ -195,7 +204,7 @@ export function createMcpServer(store: Store, options: { caller?: string; wordne
     if (args.since > v) throw new DomainError(400, 'since cannot exceed the selected version.');
     const changes = store.changes(args.since, args.term, args.scheme).filter(change => change.n <= v), selected = changes.slice(0, args.limit);
     const items = args.includeSnapshots ? selected : selected.map(change => ({
-      n: change.n, kind: change.kind, terms: change.terms, breaking: change.breaking, author: change.author, reason: change.reason, at: change.at,
+      n: change.n, kind: change.kind, terms: change.terms, breaking: change.breaking, author: change.author, ...(change.agent ? { agent: change.agent } : {}), reason: change.reason, at: change.at,
       subject: { id: change.after.id, label: change.after.label },
       sets: [...new Set([...change.beforeSets ?? [], ...change.afterSets ?? [], change.before, change.after]
         .filter(item => item?.id.startsWith('s_')).map(item => item!.id))],
@@ -220,6 +229,89 @@ export function createMcpServer(store: Store, options: { caller?: string; wordne
       requestId: z.string().min(1).max(200).optional() }).strict(),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   args => run(() => store.propose(args, options.caller)));
+  const editor = (name: string) => ({ agent: name, identity: options.caller });
+  /** The edited term with its key, at the version the edit made. */
+  const edited = (id: string) => ({ version: store.version, term: keyed(store.termKeys())(store.lookup(id)) });
+  // An edit is saved before its result is measured against the 1 MiB limit, so long lists are cut short.
+  const brief = <T>(items: T[]) => ({ total: items.length, items: items.slice(0, 200) });
+  server.registerTool('edit_term', { description: `Edit a term's label, alternative labels, definition (scopeNote), status, notations or external links. ${openOnly}Fields left out keep their value; a list replaces the whole list, so send every entry to keep. status "active" confirms a provisional term. A new label keeps the slug and is a breaking change. Links between terms here are set with set_relation (related, opposite) and restructure_term (broader).`,
+    inputSchema: z.object({ ref, expectedChanged: z.number().int().positive().describe('The term\'s changed number from your last read of it. The edit is refused if the term changed since.'),
+      label: createTermSchema.shape.label.optional(), altLabels: createTermSchema.shape.altLabels.removeDefault().optional(),
+      scopeNote: createTermSchema.shape.scopeNote.removeDefault().optional(), status: z.enum(['provisional', 'active']).optional(),
+      links: z.array(linkSchema).max(100).optional().describe('External references: SKOS matches to concepts in other vocabularies (a term in another scheme here is linked by its iri), or a homepage or seeAlso page.'),
+      notations: createTermSchema.shape.notations.removeDefault().optional(), reason, agent }).strict(), annotations: edits },
+  ({ ref: name, agent, expectedChanged, reason, ...fields }) => run(() => {
+    const found = store.termKeys().resolve(name), { id, scheme } = found.term;
+    return noted(store.editAsAgent(editor(agent), scheme, () => {
+      const { label, altLabels, scopeNote, status, links, notations, relations } = found.term;
+      store.editTerm(id, { label, altLabels, scopeNote, status, links, notations, relations,
+        ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)), expectedChanged, reason });
+      return edited(id);
+    }), [notice(name, found)]);
+  }));
+  server.registerTool('add_term', { description: `Add a term, as provisional or (status "active") confirmed. ${openOnly}Look for an existing term first, in this scheme and others (search_terms with status=all); one whose slug is taken is refused. The slug comes from the label and later stays fixed. source copies provenance from a term in another scheme and links to it.`,
+    inputSchema: z.object({ scheme: z.string().min(1).max(200), label: createTermSchema.shape.label,
+      broader: z.array(ref).max(100).default([]).describe('The terms this goes under, in the same scheme. None makes it a top term.'),
+      altLabels: createTermSchema.shape.altLabels, scopeNote: createTermSchema.shape.scopeNote, status: createTermSchema.shape.status,
+      links: createTermSchema.shape.links, notations: createTermSchema.shape.notations, slug: slugSchema.optional(), source: createTermSchema.shape.source,
+      expectedVersion, agent }).strict(), annotations: { ...edits, destructiveHint: false } },
+  ({ agent, expectedVersion, broader, ...term }) => run(() => store.editAsAgent(editor(agent), term.scheme, () => {
+    const keys = store.termKeys();
+    return edited(store.addTerm({ ...term, slug: term.slug ?? slugify(term.label), broader: broader.map(name => keys.resolve(name).term.id) }).id);
+  }, expectedVersion)));
+  server.registerTool('set_relation', { description: `Add (present: true) or remove (false) a related or opposite relation between two terms, read the same from both ends. ${openOnly}A related relation to a term in another scheme needs both schemes under construction, because it shows in both; otherwise link to that term's iri with edit_term.`,
+    inputSchema: z.object({ from: ref, to: ref, type: z.enum(['related', 'opposite']), present: z.boolean().default(true), expectedVersion, agent }).strict(),
+    annotations: { ...edits, idempotentHint: true } },
+  args => run(() => {
+    const keys = store.termKeys(), from = keys.resolve(args.from), to = keys.resolve(args.to);
+    return noted(store.editAsAgent(editor(args.agent), from.term.scheme, () => {
+      store.setRelation(from.term.id, to.term.id, args.type, args.present, args.expectedVersion);
+      return edited(from.term.id);
+    }), [notice(args.from, from), notice(args.to, to)]);
+  }));
+  server.registerTool('restructure_term', { description: `Move a term under other broader terms, merge it into another, or retire it. ${openOnly}Every one is a breaking change with no undo: a merged or retired term stays readable, but cannot be made active again. Call it with preview: true first and read what it affects. A merge moves the term's narrower terms, relations, links, labels and set memberships to the target, and consumers re-point what used it. Retiring without exactly one replacement stops quote-mcp at that change until the owner decides, when quotes use the term. Splitting a term or changing its slug is left to the web editor.`,
+    inputSchema: z.object({ ref, action: z.enum(['move', 'merge', 'retire']),
+      broader: z.array(ref).max(100).optional().describe('For move: all the broader terms it should have. An empty list makes it a top term.'),
+      target: ref.optional().describe('For merge: the term that takes it over.'),
+      replacements: z.array(ref).max(20).optional().describe('For retire: the terms to use instead.'),
+      preview: z.boolean().default(false).describe('Report the effects without saving.'), expectedVersion, reason, agent }).strict(), annotations: edits },
+  args => run(() => {
+    const keys = store.termKeys(), found = keys.resolve(args.ref), id = found.term.id, ids = (refs: string[]) => refs.map(name => keys.resolve(name).term.id);
+    const needs = { move: 'broader', merge: 'target', retire: 'replacements' } as const, allowed = needs[args.action];
+    const extra = Object.values(needs).find(name => name !== allowed && args[name] !== undefined);
+    if (extra) throw new DomainError(422, `${extra} does not apply to ${args.action}.`);
+    if (args.action !== 'retire' && args[allowed] === undefined) throw new DomainError(422, `Pass ${allowed} to ${args.action} a term.`);
+    const operation = args.action === 'move' ? { kind: 'move', broader: ids(args.broader!) } : args.action === 'merge' ? { kind: 'merge', target: ids([args.target!])[0] }
+      : { kind: 'retire', replacements: ids(args.replacements ?? []) };
+    const work = () => store.editAsAgent(editor(args.agent), found.term.scheme, () => {
+      const result = store.operate(id, { ...operation, expectedVersion: args.expectedVersion, reason: args.reason }), now = store.termKeys();
+      return { ...edited(id), affected: brief(result.affected.map(({ after }) => ({ id: after.id, key: now.key(after), label: after.label, status: after.status }))),
+        affectedSets: brief(result.affectedSets.map(set => ({ id: set.id, label: set.label, before: set.before.length, after: set.after.length, note: set.note }))) };
+    });
+    const result = args.preview ? store.preview(work) : work();
+    return noted({ ...result, version: store.version, saved: !args.preview }, [notice(args.ref, found)]);
+  }));
+  server.registerTool('save_set', { description: `Create a concept set, or change one by passing its id. ${openOnly}When changing, fields left out keep their value, and members or recipe replace the whole list or recipe. A set has either members (terms, or other sets by id) or a recipe, which works out its terms on each read; recipe: null drops the recipe. Deleting a set is left to the web editor.`,
+    inputSchema: z.object({ id: z.string().min(1).max(200).optional().describe('The set to change. Leave out to create one.'),
+      scheme: z.string().min(1).max(200).optional().describe('Required to create a set.'), slug: conceptSetSchema.shape.slug.optional(), label: conceptSetSchema.shape.label.optional(),
+      description: conceptSetSchema.shape.description.removeDefault().optional(), kind: conceptSetSchema.shape.kind.removeDefault().optional(),
+      ordered: z.boolean().optional(), members: z.array(ref).max(10000).optional(), recipe: conceptSetSchema.shape.recipe.nullable(),
+      expectedVersion, agent }).strict(), annotations: edits },
+  ({ id, agent, expectedVersion, members, recipe, ...fields }) => run(() => {
+    const existing = id ? store.conceptSet(id) : undefined, scheme = existing?.scheme ?? fields.scheme;
+    if (!scheme) throw new DomainError(422, 'Pass scheme to create a set, or id to change one.');
+    const keys = store.termKeys(), termId = (name: string) => keys.resolve(name).term.id, sets = new Set(store.sets(scheme).map(set => set.id));
+    const { id: _id, created: _created, changed: _changed, ...before } = existing ?? {} as Partial<ConceptSet>;
+    const input = { ...before, ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
+      ...(members ? { members: members.map(name => sets.has(name) ? name : termId(name)) } : {}),
+      ...(recipe === null ? { recipe: undefined } : recipe ? { recipe: { concepts: recipe.concepts.map(termId), narrower: recipe.narrower.map(termId),
+        exclude: recipe.exclude.map(termId), around: recipe.around.map(rule => ({ ...rule, term: termId(rule.term) })) } } : {}) };
+    return store.editAsAgent(editor(agent), scheme, () => {
+      const set = store.saveSet(input, expectedVersion, id), expanded = store.expandSet(set.id);
+      return { version: store.version, set: { id: set.id, scheme: set.scheme, slug: set.slug, label: set.label, kind: set.kind, ordered: set.ordered,
+        terms: expanded.terms.length }, warnings: brief(expanded.warnings) };
+    });
+  }));
   server.registerTool('export_skos', { description: 'Export a scheme and its collections as SKOS Turtle at a version, including notations, mappings and collection definitions. Limited to 1 MiB; use the REST export for larger vocabularies.',
     inputSchema: z.object({ scheme: z.string().min(1).max(200), at }).strict(), annotations }, args => run(async () => {
     const v = version(args.at); return { version: v, mediaType: 'text/turtle', data: await exportSkos(store, args.scheme, v) };

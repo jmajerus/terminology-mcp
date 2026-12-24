@@ -181,6 +181,11 @@ proposals**. Schemes gained revisions and a maximum depth (`cc-subjects`: 2).
 Usage reports, gates, leases and `propose_change` are next. See
 [following changes](docs/following-changes.md).
 
+**Schemes under construction (2026-12-24):** while the owner marks a scheme
+under construction, agents edit it directly over MCP: terms, relations, sets,
+moves, merges and retirements. Elsewhere they still only propose. See
+[MCP access](docs/mcp.md#schemes-under-construction).
+
 **quote-mcp as a subscriber (2026-11-01):** `human-work` follows
 `cc-subjects`. terminology-mcp becomes its master and quote-mcp a subscriber
 that keeps its integer concept ids and maps them to term ids. Three changes
@@ -243,7 +248,7 @@ should show for a deeper one).
   requestId, source), `created`/`changed` (changelog numbers).
   Derived: `path` (tree schemes), `depth`, `narrower[]`, usage counts.
 - **Scheme**: `id`, `label`, `description`, `hierarchy`, top terms,
-  admission test text, `slugUniqueDepths`, `maxDepth` (versioned: each change
+  admission test text, `slugUniqueDepths`, `maxDepth`, `underConstruction` (versioned: each change
   is a `scheme-changed` revision). The top terms of `cc-subjects` are CC's domains.
 - **Concept set**: `id`, `slug`, `label`, `description`, `owner`
   (a subscriber or the editor), `kind` (`theme`, `profile`, `map-view`),
@@ -269,8 +274,9 @@ should show for a deeper one).
   validate, subsumes, translate, rollup, usage intake and gate answers to come. Read endpoints
   are cacheable by version.
 - **MCP**, for agents: the read operations and `propose_term` (done) plus
-  `propose_change` (planned). Agents propose; only the editor applies
-  breaking changes.
+  `propose_change` (planned). Agents propose, and only the editor applies
+  breaking changes, except in a scheme the owner has marked under
+  construction, which agents edit directly (done).
 - **Exports**: SKOS Turtle per scheme (done; JSON-LD not yet); a snapshot
   file for consumers that can't reach the server at all (CC's public site,
   CI). Consumers off the LAN can already read the API through the

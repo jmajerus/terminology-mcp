@@ -47,12 +47,15 @@ deployment's own Node.js runtime, as the `terminology-mcp` service account
 ```sh
 terminology-admin delete my-scheme
 terminology-admin rename my-scheme "New name"
+terminology-admin construction my-scheme on
 terminology-admin rebase my-scheme --scheme-iri https://id.example.org/v/scheme \
   --term-iri 'https://id.example.org/v/{slug}' --set-iri 'https://id.example.org/v/collections/{slug}'
 ```
 
 These commands preview changes. Append `--yes` to apply. Rename changes the
-display name and preserves the scheme ID. Rebase gives a scheme, its terms and
+display name and preserves the scheme ID. Construction `on` lets agents edit the
+scheme over MCP, and `off` stops them (see
+[schemes under construction](mcp.md#schemes-under-construction)). Rebase gives a scheme, its terms and
 its collections new IRIs (`{slug}` is each term's or collection's slug) without
 changing their ids; each term keeps its former IRI as an alias, so it still
 resolves. Subscribers see a `scheme-changed` change and one `updated` change
