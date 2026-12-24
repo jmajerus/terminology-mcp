@@ -6,10 +6,12 @@ import { Store } from './store.js';
 
 const usage = `Usage: node dist/cli.js delete <scheme-id> [--db <file>] [--yes]
        node dist/cli.js rename <scheme-id> "New name" [--db <file>] [--yes]
+       node dist/cli.js construction <scheme-id> on|off [--db <file>] [--yes]
        node dist/cli.js rebase <scheme-id> --scheme-iri <iri> --term-iri <template> --set-iri <template> [--db <file>] [--yes]
 
 Previews deletion of a scheme, its terms and concept sets. Pass --yes to apply.
 Renames change the display name and preserve the scheme ID.
+Construction on lets agents edit the scheme over MCP; off, they may only propose terms.
 Rebase moves a scheme, its terms and its collections to new IRIs in place; {slug} in a template
 is each term's or collection's slug. Ids are kept, and each term keeps its former IRI as an alias.
   e.g. rebase iasp --scheme-iri https://id.linkcite.org/iasp/scheme
@@ -29,6 +31,7 @@ try {
   else {
     const [command, id, label] = positionals;
     if (!((command === 'delete' && positionals.length === 2) || (command === 'rename' && positionals.length === 3)
+        || (command === 'construction' && positionals.length === 3 && ['on', 'off'].includes(label))
         || (command === 'rebase' && positionals.length === 2 && values['scheme-iri'] && values['term-iri'] && values['set-iri'])))
       throw new Error(usage);
     const appDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,12 +53,12 @@ try {
         if (command === 'delete') return store.deleteScheme(id, version);
         if (command === 'rebase') return store.rebaseScheme(id, { schemeIri: values['scheme-iri'], termIri: values['term-iri'],
           setIri: values['set-iri'], expectedVersion: version });
-        const scheme = store.updateScheme(id, { label, expectedVersion: version });
+        const scheme = store.updateScheme(id, { ...(command === 'construction' ? { underConstruction: label === 'on' } : { label }), expectedVersion: version });
         return { version: store.version, scheme };
       };
       const result = values.yes ? apply() : store.preview(apply);
       console.log(JSON.stringify({ applied: !!values.yes, database: filename, ...result }, null, 2));
-      if (!values.yes) console.log(`Preview only. Pass --yes to apply the ${command === 'delete' ? 'deletion' : command}.`);
+      if (!values.yes) console.log(`Preview only. Pass --yes to apply the ${command === 'delete' ? 'deletion' : command === 'construction' ? 'setting' : command}.`);
     } finally { store.close(); }
   }
 } catch (error) {

@@ -115,6 +115,7 @@ a tree requires a separately reviewed transformation and is not performed here.
 | Retired replacements | `dct:isReplacedBy` | Distinct from equivalence mappings |
 | Status, aliases, hierarchy, admission test | `term:status`, `term:alias`, `term:hierarchy`, `term:admissionTest` | Application extensions |
 | Slugs and scheme depth rules | `term:slug`, `term:formerSlug`, `term:slugUniqueDepth`, `term:maxDepth` (integers), `term:slugScope` (`siblings` or `scheme`), `term:outline` (`hierarchy` or `list`), `term:proposalSource` (`required` or `optional`) | Application extensions |
+| Under construction | `term:underConstruction` (`true`) | Exported while agents may edit the scheme. An import warns about it and starts without it, since who may edit is this workspace's decision |
 
 Here `dct:` is `http://purl.org/dc/terms/`, and `term:` is
 `urn:terminology-mcp:vocab:`. Unimported local concepts export with stable

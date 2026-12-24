@@ -75,6 +75,8 @@ The MCP `get_changes` tool reads the same log in pages, with the same
 
 Each change carries `n`, `kind`, `terms` (the affected term ids), `before`
 and `after` (the primary record), `breaking`, `author`, `reason` and `at`.
+A change an agent made in a scheme
+[under construction](mcp.md#schemes-under-construction) also carries `agent`, the name it gave.
 Changes to existing terms, and imports, also carry `beforeTerms` and
 `afterTerms`: full snapshots of every term the change touched, such as the descendants of a moved or
 renamed term and the children reparented by a merge. Set changes carry
@@ -242,6 +244,10 @@ person copies from another vocabulary in the editor gets one too.
   `cc-subjects` allows depth 2, so subcategories can't have narrower terms.
 - **Who:** on the LAN the caller names the `proposer`. Through Cloudflare
   Access the verified email names it instead.
+
+While a scheme is [under construction](mcp.md#schemes-under-construction),
+agents may also edit it directly. Expect more changes, more often, including
+breaking ones; they have the same kinds and snapshots as the editor's.
 
 The MCP `propose_term` tool takes the same fields. The owner reviews open
 proposals in the editor's **Open proposals** list: **Confirm** makes the

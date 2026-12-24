@@ -10,10 +10,16 @@ import { TermKeys, type Resolution } from './keys.js';
 const setReferences = (set: Pick<ConceptSet, 'members' | 'recipe'>) => [...set.members,
   ...set.recipe?.concepts ?? [], ...set.recipe?.narrower ?? [], ...set.recipe?.exclude ?? [], ...set.recipe?.around.map(rule => rule.term) ?? []];
 
+const notUnderConstruction = (scheme: Scheme, also = false) => new DomainError(403,
+  `${also ? 'This edit also changes' : 'Agents cannot edit'} “${scheme.label}”, which is not under construction. `
+  + 'Agents may only propose terms there (propose_term); its owner can mark it under construction, or make the edit in the web editor.',
+  { reason: 'not-under-construction', scheme: scheme.id });
 const listOnlyGraphs = 'Only a concept graph can be listed A–Z; trees and polyhierarchies are always outlined.';
 
 export class Store {
   readonly db: Database.Database;
+  /** Set while an agent's edit runs, so every change it logs names the agent and is checked against its schemes. */
+  private actor?: { author: string; agent: string };
   constructor(filename: string) {
     if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true });
     this.db = new Database(filename);
@@ -338,11 +344,12 @@ export class Store {
   }
 
   /**
-   * Changes a scheme's name, description, maximum depth, slug scope, proposal source rule and outline. Settings left out keep
-   * their value. Existing terms must already fit a new depth limit, and their slugs a wider slug scope. Slugs unique
-   * across the scheme cover every depth, so the switch drops the scheme's slug depths.
+   * Changes a scheme's name, description, maximum depth, slug scope, proposal source rule, outline and whether it is
+   * under construction. Settings left out keep their value. Existing terms must already fit a new depth limit, and
+   * their slugs a wider slug scope. Slugs unique across the scheme cover every depth, so that switch drops the
+   * scheme's slug depths.
    */
-  updateScheme(id: string, input: unknown): Scheme {
+  updateScheme(id: string, input: unknown, author?: string): Scheme {
     const data = schemeSettingsSchema.parse(input);
     return this.db.transaction(() => {
       this.expectVersion(data.expectedVersion);
@@ -354,6 +361,8 @@ export class Store {
         ...(data.label !== undefined ? { label: data.label } : {}),
         ...(data.description !== undefined ? { description: data.description } : {}) };
       if (after.maxDepth === undefined) delete after.maxDepth;
+      if (data.underConstruction !== undefined) after.underConstruction = data.underConstruction;
+      if (!after.underConstruction) delete after.underConstruction;
       if (after.slugScope === 'scheme') after.slugUniqueDepths = [];
       if (after.outline === 'list' && after.hierarchy !== 'graph') throw new DomainError(422, listOnlyGraphs);
       const reasons = [
@@ -367,13 +376,15 @@ export class Store {
           && (after.proposalSource === 'optional' ? 'Proposals may cite evidence instead of a source term' : 'Proposals need a source term'),
         (after.outline ?? 'hierarchy') !== (before.outline ?? 'hierarchy')
           && (after.outline === 'list' ? 'The editor lists the concepts A–Z' : 'The editor outlines the broader hierarchy'),
+        after.underConstruction !== before.underConstruction
+          && (after.underConstruction ? 'Under construction: agents may edit this scheme' : 'No longer under construction: agents may only propose terms'),
       ].filter((reason): reason is string => Boolean(reason));
       if (!reasons.length) return before;
       const schemes = new Map(this.schemes().map(scheme => [scheme.id, scheme.id === id ? after : scheme]));
       const terms = this.rawTerms();
       this.checkDepths(terms, schemes);
       this.validateSlugs(terms, schemes);
-      const n = this.log({ kind: 'scheme-changed', terms: [], before, after, breaking: false, reason: reasons.join('; ') });
+      const n = this.log({ kind: 'scheme-changed', terms: [], before, after, breaking: false, reason: reasons.join('; '), ...(author ? { author } : {}) });
       this.db.prepare('UPDATE schemes SET body = ? WHERE id = ?').run(JSON.stringify(after), id);
       this.db.prepare('INSERT INTO scheme_revisions VALUES (?, ?, ?)').run(id, n, JSON.stringify(after));
       return after;
@@ -518,9 +529,42 @@ export class Store {
       .map(row => JSON.parse(row.body) as Change).filter(change => (!term || change.terms.includes(term)) && (!wanted.size || inScheme(change)));
   }
   private log(data: Omit<Change, 'n' | 'at' | 'author'> & { author?: string }): number {
-    const change: Change = { author: 'local-editor', ...data, n: this.version + 1, at: new Date().toISOString() };
+    const change: Change = { author: 'local-editor', ...data, ...this.actor, n: this.version + 1, at: new Date().toISOString() };
+    if (this.actor) this.checkAgentChange(change);
     this.db.prepare('INSERT INTO changes(n, body) VALUES (?, ?)').run(change.n, JSON.stringify(change));
     return change.n;
+  }
+  /**
+   * Runs an agent's edit in one transaction. The scheme must be under construction, and so must every other scheme
+   * the edit turns out to change (see checkAgentChange); otherwise nothing is saved. Each change it logs names the agent.
+   */
+  editAsAgent<T>(actor: { agent: string; identity?: string }, scheme: string, work: () => T, expectedVersion?: number): T {
+    return this.db.transaction(() => {
+      const target = this.scheme(scheme);
+      if (!target.underConstruction) throw notUnderConstruction(target);
+      if (expectedVersion !== undefined) this.expectVersion(expectedVersion);
+      this.actor = { author: actor.identity ?? actor.agent, agent: actor.agent };
+      try { return work(); } finally { this.actor = undefined; }
+    })();
+  }
+  /**
+   * Refuses an agent's change to a scheme itself, or to anything in a scheme that is not under construction: its terms
+   * and sets, and either end of a relation that is added or removed, since a relation reads the same from both ends.
+   */
+  private checkAgentChange(change: Change) {
+    if (!('scheme' in change.after)) throw new DomainError(403, 'Agents cannot create, change or delete a scheme. Its owner does that.');
+    const before = [change.before, ...change.beforeTerms ?? [], ...change.beforeSets ?? []];
+    const after = [change.after, ...change.afterTerms ?? [], ...change.afterSets ?? []];
+    const touched = new Set([...before, ...after].flatMap(item => item && 'scheme' in item ? [item.scheme] : []));
+    const relations = (items: Change['before'][]) => new Map(items.flatMap(item => item && 'relations' in item
+      ? item.relations.map(relation => [`${item.id} ${relation.type} ${relation.target}`, relation.target] as const) : []));
+    const old = relations(before), current = relations(after);
+    for (const [key, target] of [...old, ...current]) if (old.has(key) !== current.has(key)) {
+      const row = this.db.prepare('SELECT scheme FROM terms WHERE id = ?').get(target) as { scheme: string } | undefined;
+      if (row) touched.add(row.scheme);
+    }
+    const closed = [...touched].map(id => this.scheme(id)).find(scheme => !scheme.underConstruction);
+    if (closed) throw notUnderConstruction(closed, true);
   }
   private validateTerm(term: Term) {
     this.validateAll([...this.rawTerms().filter(other => other.id !== term.id), term]);

@@ -100,6 +100,7 @@ function renderTree() {
   }
   $('#scheme-settings').hidden = !schemeId;
   $('#scheme-kind').textContent = scheme()?.hierarchy === 'graph' ? scheme().outline === 'list' ? 'CONCEPT GRAPH · A–Z' : 'CONCEPT GRAPH' : scheme()?.hierarchy === 'poly' ? 'POLYHIERARCHY' : schemeId ? 'TREE SCHEME' : 'NO SCHEMES';
+  if (scheme()?.underConstruction) $('#scheme-kind').textContent += ' · UNDER CONSTRUCTION';
   $('#scheme-notations').innerHTML = (scheme()?.notations ?? []).map(notation => `<span class="alias" title="${escape(notation.datatype)}">${escape(notation.value)}</span>`).join('');
   $('#term-count').textContent = `${terms.length} ${terms.length === 1 ? 'term' : 'terms'}`;
   const query = $('#search').value.trim().toLocaleLowerCase();
@@ -620,19 +621,21 @@ async function saveTerm(event) {
     if ($('#discard')) $('#discard').disabled = !dirty;
   }
 }
+/** An agent, with the identity it signed in with when that differs. */
+const editedBy = change => change.agent + (change.author !== change.agent ? ` (signed in as ${change.author})` : '');
 function renderChanges() {
   const entries = changes.filter(change => !$('#history-selected').checked || change.terms.includes(selectedId));
   $('#change-count').textContent = entries.length;
   $('#changes').innerHTML = entries.toReversed().map(change => {
     const date = new Date(change.at);
     const summary = change.kind === 'added' ? 'A new term in the vocabulary.' : change.kind === 'scheme-added' ? 'A new home for terms.' : change.kind === 'labelled' ? `Previously “${change.before?.label}”. Stable ID preserved.` : change.kind === 'noted' ? 'Scope note updated.' : change.kind.startsWith('set-') ? 'Concept set membership or definition changed.' : change.kind === 'scheme-changed' ? 'Scheme settings changed.' : change.kind === 'slugged' ? `Slug “${change.before?.slug}” is now “${change.after.slug}”; the old one still resolves.` : 'Term details updated.';
-    return `<article class="change-card"><div class="change-top"><span>#${change.n}</span><time datetime="${escape(change.at)}" title="${escape(date.toLocaleString())}">${escape(date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))} · ${escape(date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }))}</time></div><span class="change-kind ${change.breaking ? 'breaking' : ''}">${escape(change.kind.replaceAll('-', ' '))}${change.breaking ? ' · breaking' : ''}</span><div class="change-label">${escape(change.after.label)}</div><div class="change-summary">${escape(change.reason || summary)}${change.author && change.author !== 'local-editor' && !change.reason.includes(change.author) ? ` · by ${escape(change.author)}` : ''}</div><button class="change-view" data-revision="${change.n}">Inspect change ↗</button></article>`;
+    return `<article class="change-card"><div class="change-top"><span>#${change.n}</span><time datetime="${escape(change.at)}" title="${escape(date.toLocaleString())}">${escape(date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))} · ${escape(date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }))}</time></div><span class="change-kind ${change.breaking ? 'breaking' : ''}">${escape(change.kind.replaceAll('-', ' '))}${change.breaking ? ' · breaking' : ''}</span><div class="change-label">${escape(change.after.label)}</div><div class="change-summary">${escape(change.reason || summary)}${change.agent ? ` · by ${escape(editedBy(change))}` : change.author && change.author !== 'local-editor' && !change.reason.includes(change.author) ? ` · by ${escape(change.author)}` : ''}</div><button class="change-view" data-revision="${change.n}">Inspect change ↗</button></article>`;
   }).join('') || '<p class="tree-empty">No changes recorded yet.</p>';
 }
 function showRevision(n) {
   const change = changes.find(item => item.n === n);
   if (!change) return;
-  $('#revision-content').innerHTML = `<div class="dialog-heading"><span class="eyebrow">Changelog #${n}</span><h2>${escape(change.after.label)}</h2></div><p class="history-description">${escape(change.kind)} · ${escape(new Date(change.at).toLocaleString())}${change.breaking ? ' · breaking' : ''}</p><p class="help">${escape(change.reason || 'Saved by the local editor.')}</p><details ${change.before ? '' : 'hidden'}><summary>Before</summary><pre class="revision-json">${escape(JSON.stringify(change.beforeTerms ?? change.before, null, 2))}</pre></details><details open><summary>After</summary><pre class="revision-json">${escape(JSON.stringify(change.afterTerms ?? change.after, null, 2))}</pre></details>${change.terms.length > 1 ? `<p class="help">Affected ${change.terms.length} terms. Historical term reads include those revisions.</p>` : ''}`;
+  $('#revision-content').innerHTML = `<div class="dialog-heading"><span class="eyebrow">Changelog #${n}</span><h2>${escape(change.after.label)}</h2></div><p class="history-description">${escape(change.kind)} · ${escape(new Date(change.at).toLocaleString())}${change.breaking ? ' · breaking' : ''}</p><p class="help">${escape(change.reason || (change.agent ? '' : 'Saved by the local editor.'))}${change.agent ? ` Edited by the agent ${escape(editedBy(change))}.` : ''}</p><details ${change.before ? '' : 'hidden'}><summary>Before</summary><pre class="revision-json">${escape(JSON.stringify(change.beforeTerms ?? change.before, null, 2))}</pre></details><details open><summary>After</summary><pre class="revision-json">${escape(JSON.stringify(change.afterTerms ?? change.after, null, 2))}</pre></details>${change.terms.length > 1 ? `<p class="help">Affected ${change.terms.length} terms. Historical term reads include those revisions.</p>` : ''}`;
   if (change.afterSets?.length) $('#revision-content').insertAdjacentHTML('beforeend', `<section><h3>Collections changed</h3><ul>${change.afterSets.map(set => { const before = change.beforeSets?.find(old => old.id === set.id); return `<li>${escape(set.label)} · ${before?.members.length ?? 0} → ${set.deleted ? 0 : set.members.length} direct members${set.deleted ? ' · deleted' : ''}</li>`; }).join('')}</ul></section>`);
   $('#revision-dialog').showModal();
 }
@@ -712,6 +715,10 @@ $('#scheme-settings').onclick = () => {
   $('#scheme-proposal-source').value = scheme().proposalSource ?? 'required';
   $('#scheme-outline-field').hidden = scheme().hierarchy !== 'graph';
   $('#scheme-outline').value = scheme().outline ?? 'hierarchy';
+  $('#scheme-construction').value = scheme().underConstruction ? 'on' : '';
+  // Only a signed-in editor may change it; the server refuses LAN callers, who could be agents.
+  $('#scheme-construction').disabled = viewer.via !== 'access';
+  $('#scheme-construction-note').hidden = viewer.via === 'access';
   $('#scheme-error').textContent = '';
   $('#scheme-dialog').showModal();
 };
@@ -724,7 +731,8 @@ $('#scheme-form').addEventListener('submit', async event => {
     await api(`schemes/${encodeURIComponent(schemeId)}`, { method: 'PATCH', body: JSON.stringify({ label: $('#scheme-label').value, description: $('#scheme-description').value,
       maxDepth: value === '' ? null : Number(value),
       slugScope: $('#scheme-slug-scope').value, proposalSource: $('#scheme-proposal-source').value,
-      ...(scheme().hierarchy === 'graph' ? { outline: $('#scheme-outline').value } : {}), expectedVersion: state.version }) });
+      ...(scheme().hierarchy === 'graph' ? { outline: $('#scheme-outline').value } : {}),
+      ...(($('#scheme-construction').value === 'on') !== !!scheme().underConstruction ? { underConstruction: $('#scheme-construction').value === 'on' } : {}), expectedVersion: state.version }) });
     $('#scheme-dialog').close();
     await refresh(selectedId);
     notice(`Saved the settings of ${scheme().label}.`);

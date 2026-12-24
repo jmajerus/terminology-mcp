@@ -3,9 +3,10 @@
 The running editor also serves **`POST /mcp`** using the official MCP SDK's
 stateless Streamable HTTP transport (JSON responses). It shares the editor's
 store, versions, configured hosts and origin protection. There is no separate
-database or service to initialize. Every tool but `propose_term` only reads.
-`propose_term` adds a provisional term for the owner to review; no tool edits,
-imports, fetches external sources, or confirms proposals.
+database or service to initialize. Most tools only read. `propose_term` adds a
+provisional term for the owner to review, and five tools edit a scheme while
+the owner has marked it [under construction](#schemes-under-construction). No
+tool creates, imports or deletes a scheme, or changes its settings.
 
 Start with `npm run demo` for sample data or `npm start` for your workspace.
 The local endpoint is `http://127.0.0.1:8000/mcp`; the LAN deployment is
@@ -70,7 +71,8 @@ tool calls as POSTs. HTTP clients must accept both `application/json` and
 ## Tools
 
 The read tools advertise read-only, non-destructive, idempotent annotations;
-`propose_term` advertises a non-destructive write.
+`propose_term` and `add_term` advertise a non-destructive write, and the other
+editing tools a destructive one.
 Successful results include JSON in both `content` and `structuredContent`.
 Tool failures use `isError: true`; schema validation rejects unsupported
 arguments. Unknown versions, schemes and sets produce explicit errors.
@@ -93,6 +95,67 @@ arguments. Unknown versions, schemes and sets produce explicit errors.
 | `export_skos` | Export a scheme and its collections as Turtle, preserving notations, mappings and collection definitions. |
 | `list_subscribers` | Each consumer's reported progress through the changelog, what is pending for its schemes (and how much of it is breaking), and any change it is held at. |
 | `propose_term` | Add a provisional term under an existing broader term (any term reference, or a bare slug in the target scheme), copied from a `source` term in a reference vocabulary and linked to it with `match`. Find the source with `search_terms` first. Where the scheme's `proposalSource` is `optional` (`human-work`), pass `label` and `evidence` instead; in a concept graph, `broader` is optional. See [proposals](following-changes.md#proposing-terms). |
+| `edit_term` | Under construction only. Change a term's label, alternative labels, scope note, status, notations or external links. Fields left out keep their value; a list replaces the whole list. Takes the term's `changed` as `expectedChanged`. |
+| `add_term` | Under construction only. Add a provisional or active term. A slug that is taken is refused rather than numbered. |
+| `set_relation` | Under construction only. Add or remove a related or opposite relation, at both ends. |
+| `restructure_term` | Under construction only. Move, merge or retire a term; `preview: true` reports the effects without saving. |
+| `save_set` | Under construction only. Create a concept set, or change one by `id`. |
+
+## Schemes under construction
+
+A scheme's `underConstruction` setting lets agents edit it directly while it is
+being shaped. It is off for every new and imported scheme. `list_schemes` shows
+it as `underConstruction: true`, and the editor marks the scheme **UNDER
+CONSTRUCTION**.
+
+| | Setting on | Setting off |
+|---|---|---|
+| Propose a provisional term | yes | yes |
+| Edit labels, alternative labels, scope notes, status, notations, external links | yes | no |
+| Add terms, active ones included; add and remove relations | yes | no |
+| Move, merge and retire terms | yes | no |
+| Create and change concept sets | yes | no |
+| Split a term, change a slug, delete a set | web editor | web editor |
+| Create, import, rename or delete a scheme, or change its settings | owner | owner |
+
+- **Every scheme an edit changes must be under construction.** The store checks
+  what each edit really changed, and saves nothing if any of it is in another
+  scheme that is not. So a `related` relation between two schemes, which shows
+  in both, needs both; so does merging or retiring a term that has one. To
+  point at a term in a settled scheme, give `edit_term` a link to its `iri`,
+  such as a `closeMatch`: that belongs to the edited term alone.
+- **Stale edits are refused.** `edit_term` takes the term's `changed` number;
+  the other tools take the `version` your last read returned.
+- **The changelog says who.** Each change carries `agent`, the name the agent
+  gave, and `author`, the identity Cloudflare Access verified (or the agent's
+  name again, on the LAN). An agent connected through your sign-in has your
+  identity, so `agent` is what tells its edits from yours; it is the agent's
+  own word. Visitors can read agent names and reasons.
+- **Merging and retiring can't be undone**, by an agent or in the editor. The
+  retired term stays readable and its slug stays reserved, and before and after
+  are in the changelog, but restoring it means adding a new term.
+- **Consumers follow at once.** Subscribers apply each change as it arrives:
+  quote-mcp polls every minute, so unfinished work can show on the public
+  quotes site. Retiring a term that quotes use, without exactly one
+  replacement, holds quote-mcp at that change until the owner decides. Turn
+  the setting off when the scheme settles.
+
+### Turning it on
+
+Only the owner's own routes change the setting, and none of them is a tool:
+
+- in the editor on its Cloudflare Access hostname, **Scheme settings → Agents**;
+- on the server, `terminology-admin construction my-scheme on --yes` (and `off`).
+
+A LAN request to change it is refused, because LAN callers name themselves.
+
+What this does and doesn't enforce: an agent that has only the MCP tools can't
+turn the setting on, or edit a scheme without it. The REST API is a different
+matter. It serves the web editor, and it trusts any direct LAN caller, and any
+caller holding a valid Access sign-in, to edit terms and sets in every scheme,
+whatever this setting says. An agent that can send its own HTTP requests from
+the LAN, use a signed-in session, or run commands on the server is limited by
+that access, not by this setting.
 
 ## Term references
 
@@ -178,8 +241,8 @@ a narrower filter if a result exceeds it. For large SKOS downloads use
 `GET /api/schemes/:id/skos?at=N`. MCP request bodies are limited to 128 KiB.
 
 Mapping links are returned on term fields and in SKOS; translation between
-consumer-specific maps and roll-up profiles remain future work. All writes
-continue through the editor and its existing validation/preview controls.
+consumer-specific maps and roll-up profiles remain future work. Edits by tool
+go through the same validation, revisions and version checks as the editor's.
 
 ## Verification
 
@@ -189,5 +252,6 @@ It covers paging across concurrent edits, historical reads, multi-parent
 and cross-scheme relationships, collection order/membership, retirement,
 SKOS, output limits and HTTP host/origin protections. `test/concept-keys.test.ts`
 covers term references and keys. `test/subscribers.test.ts`
-covers `propose_term` and `list_subscribers`. The suite also runs
+covers `propose_term` and `list_subscribers`, and `test/under-construction.test.ts`
+the editing tools and their setting. The suite also runs
 with `npm test`.

@@ -241,7 +241,7 @@ export function planSkos(store: Store, data: string | RdfStore, request: ImportR
   const supported = new Set([RDF + 'type', SKOS + 'inScheme', SKOS + 'prefLabel', SKOS + 'altLabel', SKOS + 'scopeNote',
     SKOS + 'definition', SKOS + 'broader', SKOS + 'narrower', SKOS + 'related', SKOS + 'topConceptOf', SKOS + 'notation',
     ...matches.map(match => SKOS + match), ...pageLinks.map(([, predicate]) => predicate), DCT + 'isReplacedBy', EX + 'status', EX + 'alias', EX + 'opposite', EX + 'slug', EX + 'formerSlug']);
-  const schemeSupported = new Set([RDF + 'type', SKOS + 'prefLabel', SKOS + 'hasTopConcept', SKOS + 'notation', DCT + 'description', EX + 'hierarchy', EX + 'admissionTest', EX + 'slugUniqueDepth', EX + 'slugScope', EX + 'proposalSource', EX + 'outline', EX + 'maxDepth']);
+  const schemeSupported = new Set([RDF + 'type', SKOS + 'prefLabel', SKOS + 'hasTopConcept', SKOS + 'notation', DCT + 'description', EX + 'hierarchy', EX + 'admissionTest', EX + 'slugUniqueDepth', EX + 'slugScope', EX + 'proposalSource', EX + 'outline', EX + 'maxDepth', EX + 'underConstruction']);
   const plainLiterals = (subject: RdfTerm, predicate: string, field: string) => objects(subject, predicate).map(value => {
     if (value.termType !== 'Literal') throw new DomainError(422, `${field} must be literals.`); return value.value;
   });
@@ -252,6 +252,9 @@ export function planSkos(store: Store, data: string | RdfStore, request: ImportR
         && ![SKOS + 'Concept', SKOS + 'ConceptScheme'].includes(q.object.value))
       warnings.add(`Additional type declaration omitted: ${q.object.value}`);
   }
+  // Letting agents edit is this workspace's decision, so a file never turns it on.
+  if (plainLiterals(scheme, EX + 'underConstruction', 'Under construction').some(value => ['true', '1'].includes(value)))
+    warnings.add('The source marks this scheme under construction. The import starts without that, so agents can only propose terms until you turn it on.');
   const schemeLabel = preferred(scheme, SKOS + 'prefLabel', !request.label);
   const terms = [...members.values()].map(subject => {
     const memberships = named([...objects(subject, SKOS + 'inScheme'), ...objects(subject, SKOS + 'topConceptOf'),
@@ -338,6 +341,7 @@ export async function exportSkos(store: Store, schemeId: string, at?: number): P
   if (scheme.slugScope) add(subject, EX + 'slugScope', lit(scheme.slugScope));
   if (scheme.proposalSource) add(subject, EX + 'proposalSource', lit(scheme.proposalSource));
   if (scheme.outline) add(subject, EX + 'outline', lit(scheme.outline));
+  if (scheme.underConstruction) add(subject, EX + 'underConstruction', lit('true', nn('http://www.w3.org/2001/XMLSchema#boolean')));
   if (scheme.maxDepth !== undefined) add(subject, EX + 'maxDepth', lit(String(scheme.maxDepth), nn('http://www.w3.org/2001/XMLSchema#integer')));
   addNotations(subject, scheme.notations);
   for (const term of terms) {

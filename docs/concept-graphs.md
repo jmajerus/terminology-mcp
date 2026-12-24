@@ -186,7 +186,7 @@ label, with a warning.
 
 Source identities remain stable when a different local scheme ID is chosen.
 Native graph exports retain original source IRIs, aliases, slugs, former slugs, the two scheme settings, notes, labels,
-notations and links when reimported. Node IDs in graph API relationships are
+notations and links when reimported. Whether a scheme is under construction isn't imported. Node IDs in graph API relationships are
 local stable IDs. JSON graph export contains active concepts and their edges;
 SKOS export also carries retirement metadata and collections. Use SKOS when
 transferring collection definitions alongside a graph.

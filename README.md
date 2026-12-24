@@ -18,8 +18,8 @@ It borrows its model from FHIR terminology servers: code systems become
 **maps**, and the operations (`lookup`, `expand`, `validate`, `subsumes`,
 `translate`) keep their meaning. SKOS is the export format.
 
-**Status: taxonomy editor, concept sets and graphs, SKOS interchange, read-only
-MCP with sourced term proposals, a consumer changelog feed with progress
+**Status: taxonomy editor, concept sets and graphs, SKOS interchange, MCP for
+reading, sourced term proposals and editing schemes under construction, a consumer changelog feed with progress
 reports, and a public read-only view implemented.** SQLite stores the
 vocabulary. The server runs on the LAN; its public hostname is read-only to
 visitors, and editing, MCP and subscriber reports need Cloudflare Access.
@@ -40,7 +40,7 @@ and `propose_change` are still planned. What exists:
 | [docs/concept-graphs.md](docs/concept-graphs.md) | Create and import concept networks; graph explorer, typed edges, quote-mcp compatibility and graph APIs |
 | [docs/following-changes.md](docs/following-changes.md) | For consumers: reach the server, bootstrap a scheme, follow the changelog, report progress and holds, propose terms from a reference vocabulary, change kinds, slugs |
 | [docs/deployment.md](docs/deployment.md) | Deploying to the Debian LXC host, status checks, Access settings, public read-only mode and rollback |
-| [docs/mcp.md](docs/mcp.md) | Connect agents to the LAN MCP endpoint; term search/lookup, graphs, collections, validation, subsumption, SKOS and changelog tools |
+| [docs/mcp.md](docs/mcp.md) | Connect agents to the LAN MCP endpoint; term search/lookup, graphs, collections, validation, subsumption, SKOS and changelog tools; proposing terms, and editing schemes under construction |
 
 ## Run locally
 
@@ -57,8 +57,9 @@ demonstration terms, not an import from your other projects.
 
 MCP clients can connect to **http://127.0.0.1:8000/mcp** using Streamable
 HTTP. The same endpoint is available on the configured LAN hostname;
-see [MCP access](docs/mcp.md) for client setup and the fourteen tools (all
-read-only except `propose_term`). A public hostname can be opened read-only
+see [MCP access](docs/mcp.md) for client setup and the 21 tools. All are
+read-only except `propose_term` and the five that edit a scheme you have marked
+[under construction](docs/mcp.md#schemes-under-construction). A public hostname can be opened read-only
 to visitors while editing stays behind Cloudflare Access; see
 [deployment](docs/deployment.md#public-read-only).
 
@@ -119,6 +120,15 @@ This supports the same `--db` option and preserves the scheme ID. In the editor,
 open **Scheme settings** to edit the scheme name and description, including
 clearing the description. Changes preserve historical versions and appear in
 the changelog.
+
+To let agents edit a scheme over MCP while you shape it, mark it
+[under construction](docs/mcp.md#schemes-under-construction), in **Scheme
+settings** when signed in, or with:
+
+```sh
+node dist/cli.js construction my-scheme on
+node dist/cli.js construction my-scheme on --yes
+```
 
 Use **Import SKOS…** to add a scheme from a Turtle file or SPARQL endpoint,
 and **Export SKOS ↓** to download the current scheme. Imports preserve source
@@ -195,6 +205,9 @@ consumers that can't reach the server at all.
   terms, each copied from a term in a reference vocabulary such as the
   Library of Congress Classification and linked to it. A proposal is usable
   at once as a provisional term; the owner confirms, merges or retires it.
+- **Let agents build.** While the owner marks a scheme under construction,
+  agents can edit its terms, links and sets directly; every change is logged
+  with the agent's name.
 - **Serve consumers and agents.** A REST API, an MCP server, SKOS exports,
   and a public read-only view; a snapshot file for consumers off the network
   is planned.
