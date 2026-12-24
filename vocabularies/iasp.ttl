@@ -4,7 +4,7 @@
 
 <https://id.linkcite.org/iasp/scheme> a skos:ConceptScheme;
     skos:prefLabel "IASP (Informative Authoring Semantics Profile)";
-    dct:description "IASP: names for what a passage of long-form nonfiction is doing — its delivery role relative to the main flow (Axis A) and the rhetorical, expository or stance-signalling work it does (Axis B). Terms compose as delivery.modifier (e.g. note.insight, sidebar.example). Informative, not normative: nothing is required and untagged text is valid.";
+    dct:description "IASP: names for what a passage of long-form nonfiction is doing — its delivery role relative to the main flow (Axis A) and the rhetorical, expository or stance-signalling work it does (Axis B). Terms compose as delivery.modifier (e.g. note.insight, sidebar.example). Informative, not normative: nothing is required and untagged text is valid. Provisional (version 0.1): terms, class names and addresses may change until the review is complete.";
     term:hierarchy "tree";
     term:slugScope "scheme";
     term:proposalSource "optional".
@@ -24,7 +24,7 @@
     skos:notation "appendix"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Material outside the main narrative flow.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
-    skos:closeMatch <http://idpf.org/epub/vocab/structure/#appendix>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-appendix>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#appendix>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-appendix>, <http://purl.org/spar/doco/Appendix>;
     term:alias "urn:iasp:concept:appendix", "iasp:delivery-role/appendix", "https://id.linkcite.org/iasp/appendix";
     term:slug "appendix";
     term:status "active".
@@ -50,10 +50,10 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "back-matter";
     skos:altLabel "backmatter";
-    skos:notation "backmatter"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
+    skos:notation "backmatter"^^<https://id.linkcite.org/iasp/datatypes/class-token>, "back-matter"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension. Material closing the work after the main narrative (bibliography, index, colophon, etc.); counterpart to front-matter.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
-    skos:closeMatch <http://idpf.org/epub/vocab/structure/#backmatter>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#backmatter>, <http://purl.org/spar/doco/BackMatter>;
     term:alias "urn:iasp:concept:back-matter", "iasp:delivery-role/back-matter", "https://id.linkcite.org/iasp/back-matter";
     term:slug "back-matter";
     term:status "active".
@@ -61,9 +61,10 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "background";
     skos:notation "background"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
-    skos:scopeNote "Contextual grounding. Example composition: sidebar.background.";
+    skos:scopeNote "What the reader needs to know to understand the passage. For the frame the passage should be read in, use context.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/context>;
+    skos:closeMatch <http://purl.org/spar/deo/Background>;
     term:alias "urn:iasp:concept:background", "iasp:modifier/exposition-and-support/background", "https://id.linkcite.org/iasp/background";
     term:slug "background";
     term:status "active".
@@ -82,7 +83,7 @@
     skos:prefLabel "bridge";
     skos:altLabel "bridgehead";
     skos:notation "bridge"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
-    skos:scopeNote "Transitional connective text. Also used as a note variant (note.bridge, lavender badge) to stitch concepts together inside a chapter or appendix. In builds a bridge maps to ARIA role complementary and accepts .pre-pagebreak / .post-pagebreak.";
+    skos:scopeNote "Transitional connective text: a whole passage that carries the reader from one part of the argument to the next. For a short hand-off inside a note, use note.transition. In builds a bridge maps to ARIA role complementary and accepts .pre-pagebreak / .post-pagebreak.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/transition>, <https://id.linkcite.org/iasp/interlude>;
     term:alias "urn:iasp:concept:bridge", "iasp:delivery-role/bridge", "https://id.linkcite.org/iasp/bridge";
@@ -96,6 +97,7 @@
     skos:scopeNote "Build extension. A short aside lifted out of the flow with a light border-left treatment.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>;
+    skos:broadMatch <http://purl.org/spar/doco/TextBox>;
     term:alias "urn:iasp:concept:callout", "iasp:delivery-role/callout", "https://id.linkcite.org/iasp/callout";
     term:slug "callout";
     term:status "active".
@@ -126,7 +128,7 @@
     skos:notation "chapter"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Primary unit of argument.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
-    skos:closeMatch <http://idpf.org/epub/vocab/structure/#chapter>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-chapter>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#chapter>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-chapter>, <http://purl.org/spar/doco/Chapter>;
     term:alias "urn:iasp:concept:chapter", "iasp:delivery-role/chapter", "https://id.linkcite.org/iasp/chapter";
     term:slug "chapter";
     term:status "active".
@@ -144,9 +146,10 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "claim";
     skos:notation "claim"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
-    skos:scopeNote "Supporting assertion.";
+    skos:scopeNote "An assertion the passage asks the reader to accept. The thesis is the claim the whole piece rests on. What supports a claim is evidence, not another claim.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/thesis>;
+    skos:closeMatch <http://purl.org/spar/amo/Claim>;
     term:alias "urn:iasp:concept:claim", "iasp:modifier/argument-and-reasoning/claim", "https://id.linkcite.org/iasp/claim";
     term:slug "claim";
     term:status "active".
@@ -165,7 +168,7 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "context";
     skos:notation "context"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
-    skos:scopeNote "Build extension (note.context, warm slate ◉ badge). Contextual framing that sets the scene or establishes background.";
+    skos:scopeNote "The frame the passage should be read in, such as its place in a series. For facts the reader needs in order to follow, use background. Build extension (note.context, warm slate ◉ badge).";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
     skos:related <https://id.linkcite.org/iasp/background>;
     term:alias "urn:iasp:concept:context", "iasp:modifier/exposition-and-support/context", "https://id.linkcite.org/iasp/context";
@@ -253,6 +256,7 @@
     skos:scopeNote "Build extension. A quotation set at the head of a part, chapter or section.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:closeMatch <http://idpf.org/epub/vocab/structure/#epigraph>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-epigraph>;
+    skos:broadMatch <http://purl.org/spar/doco/BlockQuotation>;
     term:alias "urn:iasp:concept:epigraph", "iasp:delivery-role/epigraph", "https://id.linkcite.org/iasp/epigraph";
     term:slug "epigraph";
     term:status "active".
@@ -265,6 +269,16 @@
     skos:broader <https://id.linkcite.org/iasp/epigraph>;
     term:alias "urn:iasp:concept:epigraph-inline", "iasp:delivery-role/epigraph/epigraph-inline", "https://id.linkcite.org/iasp/epigraph-inline";
     term:slug "epigraph-inline";
+    term:status "active".
+<urn:terminology-mcp:term:t_b762b6762d214590808fc8b997596350> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "essential-reading";
+    skos:altLabel "essential reading";
+    skos:notation "essential-reading"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
+    skos:scopeNote "Recommended reading the reader needs in order to understand the subject properly. A stronger claim than recommended-reading, so use it sparingly: if the passage stands without the source, use recommended-reading.";
+    skos:broader <urn:terminology-mcp:term:t_1326354f7b1249bd8182242128790119>;
+    term:alias "iasp:modifier/reader-navigation/recommended-reading/essential-reading";
+    term:slug "essential-reading";
     term:status "active".
 <https://id.linkcite.org/iasp/example> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
@@ -292,7 +306,7 @@
     skos:scopeNote "Localized ancillary content. Example composition: footnote.counterpoint.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/endnotes>;
-    skos:closeMatch <http://idpf.org/epub/vocab/structure/#footnote>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-footnote>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#footnote>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-footnote>, <http://purl.org/spar/doco/Footnote>;
     term:alias "urn:iasp:concept:footnote", "iasp:delivery-role/footnote", "https://id.linkcite.org/iasp/footnote";
     term:slug "footnote";
     term:status "active".
@@ -303,7 +317,7 @@
     skos:notation "front-matter"^^<https://id.linkcite.org/iasp/datatypes/class-token>, "frontmatter"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Material framing the work (preface, introduction, etc.).";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
-    skos:closeMatch <http://idpf.org/epub/vocab/structure/#frontmatter>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#frontmatter>, <http://purl.org/spar/doco/FrontMatter>;
     term:alias "urn:iasp:concept:front-matter", "iasp:delivery-role/front-matter", "https://id.linkcite.org/iasp/front-matter";
     term:slug "front-matter";
     term:status "active".
@@ -380,8 +394,8 @@
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
     skos:prefLabel "major insight";
     skos:altLabel "insight.major";
-    skos:notation "insight.major"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
-    skos:scopeNote "Build extension (note.insight.major, badge strip). An insight given more weight than the asterism form.";
+    skos:notation "insight.major"^^<https://id.linkcite.org/iasp/datatypes/class-token>, "insight-major"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
+    skos:scopeNote "An insight the whole work turns on, not only the passage it sits in. Build extension (badge strip).";
     skos:broader <https://id.linkcite.org/iasp/insight>;
     term:alias "urn:iasp:concept:insight-major", "iasp:modifier/exposition-and-support/insight/major-insight", "https://id.linkcite.org/iasp/insight-major";
     term:slug "insight-major";
@@ -392,6 +406,7 @@
     skos:notation "methodology"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Build extension (note.methodology, indigo ⊢ badge). Explains how the analysis is conducted.";
     skos:broader <https://id.linkcite.org/iasp/exposition-and-support>;
+    skos:closeMatch <http://purl.org/spar/deo/Methods>;
     term:alias "urn:iasp:concept:methodology", "iasp:modifier/exposition-and-support/methodology", "https://id.linkcite.org/iasp/methodology";
     term:slug "methodology";
     term:status "active".
@@ -421,7 +436,7 @@
     skos:prefLabel "navigation";
     skos:altLabel "orientation", "reader navigation note";
     skos:notation "navigation"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
-    skos:scopeNote "Build extension (note.navigation, teal ⇢ badge). Reader-navigation breadcrumbs and orientation guides (also supports note.orientation as an alias).";
+    skos:scopeNote "Build extension (note.navigation, teal ⇢ badge). Reader-navigation breadcrumbs and orientation guides.";
     skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
     skos:related <https://id.linkcite.org/iasp/breadcrumb>;
     term:alias "urn:iasp:concept:navigation", "iasp:modifier/reader-navigation/navigation", "https://id.linkcite.org/iasp/navigation";
@@ -453,7 +468,7 @@
     skos:notation "part"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Major thematic division.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
-    skos:closeMatch <http://idpf.org/epub/vocab/structure/#part>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-part>;
+    skos:closeMatch <http://idpf.org/epub/vocab/structure/#part>, <https://www.w3.org/TR/dpub-aria-1.1/#doc-part>, <http://purl.org/spar/doco/Part>;
     term:alias "urn:iasp:concept:part", "iasp:delivery-role/part", "https://id.linkcite.org/iasp/part";
     term:slug "part";
     term:status "active".
@@ -483,6 +498,7 @@
     skos:scopeNote "Limitation or nuance.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/limitation>;
+    skos:closeMatch <http://purl.org/spar/amo/Rebuttal>;
     term:alias "urn:iasp:concept:qualification", "iasp:modifier/argument-and-reasoning/qualification", "https://id.linkcite.org/iasp/qualification";
     term:slug "qualification";
     term:status "active".
@@ -501,6 +517,16 @@
     skos:broader <https://id.linkcite.org/iasp/modifier>;
     term:alias "urn:iasp:concept:reader-signals-and-stance", "iasp:modifier/reader-signals-and-stance", "https://id.linkcite.org/iasp/reader-signals-and-stance";
     term:slug "reader-signals-and-stance";
+    term:status "active".
+<urn:terminology-mcp:term:t_1326354f7b1249bd8182242128790119> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "recommended-reading";
+    skos:altLabel "recommended reading";
+    skos:notation "recommended-reading"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
+    skos:scopeNote "Points the reader to authoritative sources the author has chosen because they lead to a genuine understanding of the subject. The author stands behind the choice; where a source comes with reservations, say so in the passage. It is a selection, not a full bibliography. For sources the reader needs, use essential-reading. For work that runs parallel to the argument, or that the author disputes, use related-work. For another place in the same work, use navigation.";
+    skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
+    term:alias "iasp:modifier/reader-navigation/recommended-reading";
+    term:slug "recommended-reading";
     term:status "active".
 <https://id.linkcite.org/iasp/reflection> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
@@ -522,6 +548,16 @@
     skos:related <https://id.linkcite.org/iasp/reflection>;
     term:alias "urn:iasp:concept:reflexive", "iasp:modifier/reader-signals-and-stance/reflexive", "https://id.linkcite.org/iasp/reflexive";
     term:slug "reflexive";
+    term:status "active".
+<urn:terminology-mcp:term:t_b4e446784f454c249c2de0879a59dabb> a skos:Concept;
+    skos:inScheme <https://id.linkcite.org/iasp/scheme>;
+    skos:prefLabel "related-work";
+    skos:altLabel "related work";
+    skos:notation "related-work"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
+    skos:scopeNote "Points to outside work that runs parallel to the argument, echoes it, or takes a different view, without recommending it as a guide. Works cited critically belong here. For sources chosen to lead the reader to understanding, use recommended-reading.";
+    skos:broader <https://id.linkcite.org/iasp/reader-navigation>;
+    term:alias "iasp:modifier/reader-navigation/related-work";
+    term:slug "related-work";
     term:status "active".
 <https://id.linkcite.org/iasp/responsibility> a skos:Concept;
     skos:inScheme <https://id.linkcite.org/iasp/scheme>;
@@ -550,6 +586,7 @@
     skos:notation "section"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Subdivision within a chapter.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
+    skos:closeMatch <http://purl.org/spar/doco/Section>;
     term:alias "urn:iasp:concept:section", "iasp:delivery-role/section", "https://id.linkcite.org/iasp/section";
     term:slug "section";
     term:status "active".
@@ -570,7 +607,7 @@
     skos:scopeNote "Optional digression or parallel track. Common compositions: sidebar.example, sidebar.background. Builds map it to epub:type aside and ARIA role complementary; .sidebar-block gives the full-width badge form.";
     skos:broader <https://id.linkcite.org/iasp/delivery-role>;
     skos:related <https://id.linkcite.org/iasp/callout>;
-    skos:closeMatch <https://www.w3.org/TR/wai-aria-1.2/#complementary>;
+    skos:closeMatch <https://www.w3.org/TR/wai-aria-1.2/#complementary>, <http://purl.org/spar/doco/TextBox>;
     term:alias "urn:iasp:concept:sidebar", "iasp:delivery-role/sidebar", "https://id.linkcite.org/iasp/sidebar";
     term:slug "sidebar";
     term:status "active".
@@ -601,6 +638,7 @@
     skos:scopeNote "Central claim. Example: section.thesis, to mark a major move.";
     skos:broader <https://id.linkcite.org/iasp/argument-and-reasoning>;
     skos:related <https://id.linkcite.org/iasp/claim>;
+    skos:broadMatch <http://purl.org/spar/amo/Claim>;
     term:alias "urn:iasp:concept:thesis", "iasp:modifier/argument-and-reasoning/thesis", "https://id.linkcite.org/iasp/thesis";
     term:slug "thesis";
     term:status "active".
@@ -620,6 +658,7 @@
     skos:notation "uncertainty"^^<https://id.linkcite.org/iasp/datatypes/class-token>;
     skos:scopeNote "Epistemic humility.";
     skos:broader <https://id.linkcite.org/iasp/reader-signals-and-stance>;
+    skos:closeMatch <http://purl.org/spar/amo/Qualifier>;
     term:alias "urn:iasp:concept:uncertainty", "iasp:modifier/reader-signals-and-stance/uncertainty", "https://id.linkcite.org/iasp/uncertainty";
     term:slug "uncertainty";
     term:status "active".
@@ -651,30 +690,30 @@
     term:kind "profile";
     dct:description "The IASP Core delivery roles in a conventional order for listing them: framing, structural divisions from largest to smallest, connective and parallel text, then ancillary material. The order is for presentation only; it does not say where the roles occur in a book.";
     skos:member <https://id.linkcite.org/iasp/front-matter>, <https://id.linkcite.org/iasp/series>, <https://id.linkcite.org/iasp/part>, <https://id.linkcite.org/iasp/chapter>, <https://id.linkcite.org/iasp/section>, <https://id.linkcite.org/iasp/interlude>, <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/sidebar>, <https://id.linkcite.org/iasp/note>, <https://id.linkcite.org/iasp/footnote>, <https://id.linkcite.org/iasp/endnotes>, <https://id.linkcite.org/iasp/appendix>;
-    skos:memberList _:n3-114.
-_:n3-114 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-115.
-_:n3-115 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-116.
-_:n3-116 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-117.
-_:n3-117 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-118.
-_:n3-118 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-119.
-_:n3-119 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-120.
-_:n3-120 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-121.
-_:n3-121 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-122.
-_:n3-122 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-123.
-_:n3-123 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-124.
-_:n3-124 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
-    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-125.
-_:n3-125 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
+    skos:memberList _:n3-72.
+_:n3-72 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/front-matter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-73.
+_:n3-73 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/series>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-74.
+_:n3-74 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/part>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-75.
+_:n3-75 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/chapter>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-76.
+_:n3-76 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/section>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-77.
+_:n3-77 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/interlude>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-78.
+_:n3-78 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/bridge>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-79.
+_:n3-79 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/sidebar>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-80.
+_:n3-80 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/note>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-81.
+_:n3-81 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/footnote>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-82.
+_:n3-82 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/endnotes>;
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:n3-83.
+_:n3-83 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite.org/iasp/appendix>;
     <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>.
 <https://id.linkcite.org/iasp/collections/core> a skos:Collection;
     skos:prefLabel "IASP Core";
@@ -691,7 +730,7 @@ _:n3-125 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://id.linkcite
     term:owner "iasp";
     term:kind "profile";
     dct:description "Modifiers the build recognises after note (note.<variant>), each with its own box environment and badge or glyph: the keys of NOTE_VARIANT_CONFIG in iasp_tooling/lua/iasp-semantics.lua in iasp-build (https://github.com/jmajerus/iasp-build). Other modifiers composed with note still render, as a plain note box.";
-    skos:member <https://id.linkcite.org/iasp/bridge>, <https://id.linkcite.org/iasp/transition>, <https://id.linkcite.org/iasp/contrast>, <https://id.linkcite.org/iasp/synthesis>, <https://id.linkcite.org/iasp/integration>, <https://id.linkcite.org/iasp/reflexive>, <https://id.linkcite.org/iasp/context>, <https://id.linkcite.org/iasp/insight>, <https://id.linkcite.org/iasp/idea>, <https://id.linkcite.org/iasp/insight-major>, <https://id.linkcite.org/iasp/usage>, <https://id.linkcite.org/iasp/methodology>, <https://id.linkcite.org/iasp/diagnostic>, <https://id.linkcite.org/iasp/checklist>, <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/misuse>, <https://id.linkcite.org/iasp/disclosure>, <https://id.linkcite.org/iasp/scope>, <https://id.linkcite.org/iasp/responsibility>, <https://id.linkcite.org/iasp/breadcrumb>, <https://id.linkcite.org/iasp/navigation>, <https://id.linkcite.org/iasp/prelude>, <https://id.linkcite.org/iasp/closing>.
+    skos:member <https://id.linkcite.org/iasp/transition>, <https://id.linkcite.org/iasp/contrast>, <https://id.linkcite.org/iasp/synthesis>, <https://id.linkcite.org/iasp/integration>, <https://id.linkcite.org/iasp/reflexive>, <https://id.linkcite.org/iasp/context>, <https://id.linkcite.org/iasp/insight>, <https://id.linkcite.org/iasp/idea>, <https://id.linkcite.org/iasp/insight-major>, <https://id.linkcite.org/iasp/usage>, <https://id.linkcite.org/iasp/methodology>, <https://id.linkcite.org/iasp/diagnostic>, <https://id.linkcite.org/iasp/checklist>, <https://id.linkcite.org/iasp/warning>, <https://id.linkcite.org/iasp/misuse>, <https://id.linkcite.org/iasp/disclosure>, <https://id.linkcite.org/iasp/scope>, <https://id.linkcite.org/iasp/responsibility>, <https://id.linkcite.org/iasp/breadcrumb>, <https://id.linkcite.org/iasp/navigation>, <https://id.linkcite.org/iasp/prelude>, <https://id.linkcite.org/iasp/closing>.
 
 <https://id.linkcite.org/iasp/scheme> <http://www.w3.org/2002/07/owl#versionInfo> "0.1".
 
