@@ -131,6 +131,10 @@ CONSTRUCTION**.
   name again, on the LAN). An agent connected through your sign-in has your
   identity, so `agent` is what tells its edits from yours; it is the agent's
   own word. Visitors can read agent names and reasons.
+- **Some additions are permanent.** In a scheme with permanent addresses
+  ([rebase](deployment.md)), a term an agent adds as active, or confirms, gets
+  its public address at once from its slug, as does a set it creates. Adding it
+  as provisional leaves that to whoever confirms it.
 - **Merging and retiring can't be undone**, by an agent or in the editor. The
   retired term stays readable and its slug stays reserved, and before and after
   are in the changelog, but restoring it means adding a new term.

@@ -25,3 +25,26 @@ test('scheme name and description save, reload and clear through settings', asyn
   await page.getByRole('button', { name: 'Scheme settings', exact: true }).click();
   await expect(dialog.getByLabel('Description', { exact: true })).toHaveValue('');
 });
+
+test('settings show the address patterns of a rebased scheme, and nothing for another', async ({ page, request }) => {
+  for (const id of ['addressed-ui', 'unaddressed-ui'])
+    expect((await request.post('/api/schemes', { data: { id, label: id, hierarchy: 'tree' } })).ok()).toBeTruthy();
+  // Only the command line sets the patterns, so add them to what the server answers.
+  await page.route('**/api/state*', async route => {
+    const response = await route.fetch(), state = await response.json();
+    for (const scheme of state.schemes) if (scheme.id === 'addressed-ui')
+      scheme.iris = { term: 'https://id.example.org/v/{slug}', set: 'https://id.example.org/v/collections/{slug}' };
+    await route.fulfill({ response, json: state });
+  });
+  await page.goto('/');
+  const dialog = page.locator('#scheme-dialog'), addresses = page.locator('#scheme-iris');
+  await page.locator('#scheme').selectOption('addressed-ui');
+  await page.getByRole('button', { name: 'Scheme settings', exact: true }).click();
+  await expect(addresses).toContainText('https://id.example.org/v/{slug}');
+  await expect(addresses).toContainText('https://id.example.org/v/collections/{slug}');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.locator('#scheme').selectOption('unaddressed-ui');
+  await page.getByRole('button', { name: 'Scheme settings', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(addresses).toBeHidden();
+});

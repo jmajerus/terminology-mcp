@@ -85,8 +85,11 @@ export const schemeSchema = z.object({
 /**
  * `underConstruction`: agents may edit the scheme, not only propose terms. It is a setting alone (never part of creating
  * or importing a scheme), so every scheme starts without it and a file cannot turn it on.
+ * `iris`: the {slug} templates of the scheme's permanent addresses, kept by its last rebase. A term takes its address
+ * when it becomes active, and a collection when it is created. It is a setting alone too.
  */
-export type Scheme = z.infer<typeof schemeSchema> & { created: number; deleted?: boolean; underConstruction?: boolean };
+export type Scheme = z.infer<typeof schemeSchema> & { created: number; deleted?: boolean; underConstruction?: boolean;
+  iris?: { term: string; set: string } };
 export type CreateTerm = z.infer<typeof createTermSchema>;
 export type EditTerm = z.infer<typeof editTermSchema>;
 const evidenceSchema = z.record(z.string(), z.unknown()).refine(value => JSON.stringify(value).length <= 4096, 'Evidence is limited to 4 KiB of JSON.');
