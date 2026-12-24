@@ -61,6 +61,23 @@ changing their ids; each term keeps its former IRI as an alias, so it still
 resolves. Subscribers see a `scheme-changed` change and one `updated` change
 whose snapshots carry the new `sourceUri`s, neither marked breaking.
 
+Rebase once per scheme. The scheme remembers the two patterns, so afterwards
+each term gets its address when it becomes active (added as active, confirmed,
+or split from an active term), and each collection when it is created:
+
+- A provisional term has no address yet, and rebase leaves it without one, so
+  its slug can still be corrected before you confirm it.
+- An address is permanent. Changing a slug later doesn't change it, and one
+  that is or was in use is refused with a 409, so choose another slug. In a
+  scheme whose slugs are unique only among siblings, that includes two terms
+  with the same slug under different parents.
+- Running rebase again with the same patterns moves any term or collection
+  whose slug has changed since, so only do that on purpose. With new patterns
+  it moves everything, and later terms follow the new ones.
+
+A scheme rebased before this was added has no patterns yet: run the same
+command once more to record them.
+
 `node tools/export_skos.mjs <scheme> <out.ttl> [--version-info 0.1] [--append extra.ttl]`
 writes a scheme's Turtle, from the LAN deployment's REST export, for another
 repository to consume. `--append` adds hand-written statements the store doesn't

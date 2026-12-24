@@ -186,6 +186,11 @@ under construction, agents edit it directly over MCP: terms, relations, sets,
 moves, merges and retirements. Elsewhere they still only propose. See
 [MCP access](docs/mcp.md#schemes-under-construction).
 
+**Automatic addresses (2026-12-24):** a rebased scheme remembers its address
+patterns, so a term gets its permanent IRI when it becomes active and a
+collection when it is created. Before, terms added after a rebase kept URNs
+until someone ran it again. See [deployment](docs/deployment.md).
+
 **quote-mcp as a subscriber (2026-11-01):** `human-work` follows
 `cc-subjects`. terminology-mcp becomes its master and quote-mcp a subscriber
 that keeps its integer concept ids and maps them to term ids. Three changes

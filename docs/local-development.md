@@ -243,7 +243,10 @@ existing scheme to it drops its slug depths, which the wider scope covers, and
 is refused while two of its terms share a slug or former slug. Minted slugs take `-2`, `-3`, … on collision, while explicit slugs
 that collide are refused. The `slug` operation changes a slug as a breaking
 `slugged` change; the old value moves to `formerSlugs`, stays reserved in the
-same scopes, and still resolves through the slug lookup. A `parent` given
+same scopes, and still resolves through the slug lookup. It leaves the term's
+`sourceUri` alone, even one made from the old slug: in a scheme that has been
+[rebased](deployment.md), whose `iris` holds the `{slug}` patterns, a term gets
+its `sourceUri` when it becomes active and keeps it. A `parent` given
 as a slug matches every term with that slug, so a slug repeated across
 depths still narrows correctly.
 
