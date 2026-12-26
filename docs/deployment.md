@@ -61,6 +61,31 @@ changing their ids; each term keeps its former IRI as an alias, so it still
 resolves. Subscribers see a `scheme-changed` change and one `updated` change
 whose snapshots carry the new `sourceUri`s, neither marked breaking.
 
+Rebase once per scheme. The scheme remembers the two patterns, so afterwards
+each term gets its address when it becomes active (added as active, confirmed,
+or split from an active term), and each collection when it is created:
+
+- A provisional term has no address yet, and rebase leaves it without one, so
+  its slug can still be corrected before you confirm it.
+- One address never identifies two things. One already in use is refused with
+  a 409, so choose another slug. In a scheme whose slugs are unique only among
+  siblings, that includes two terms with the same slug under different parents.
+- Changing a slug later doesn't change the address by itself. Running rebase
+  again with the same patterns moves any term or collection whose slug has
+  changed since. With new patterns it moves everything, and later terms follow
+  the new ones.
+
+Addresses stay provisional until the vocabulary is formally published at
+version 1.0 or later ([id-linkcite's rules for
+IRIs](https://github.com/jmajerus/id-linkcite#rules-for-iris)): until then you
+can rename, rebase, merge or delete as the vocabulary develops, and the
+addresses of a deleted scheme can be used again. From 1.0 on, every published
+address must keep its meaning, so don't rebase the scheme or delete it. The
+store doesn't know a vocabulary's version, so it doesn't enforce this.
+
+A scheme rebased before this was added has no patterns yet: run the same
+command once more to record them.
+
 `node tools/export_skos.mjs <scheme> <out.ttl> [--version-info 0.1] [--append extra.ttl]`
 writes a scheme's Turtle, from the LAN deployment's REST export, for another
 repository to consume. `--append` adds hand-written statements the store doesn't

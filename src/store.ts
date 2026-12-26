@@ -14,6 +14,7 @@ const notUnderConstruction = (scheme: Scheme, also = false) => new DomainError(4
   `${also ? 'This edit also changes' : 'Agents cannot edit'} “${scheme.label}”, which is not under construction. `
   + 'Agents may only propose terms there (propose_term); its owner can mark it under construction, or make the edit in the web editor.',
   { reason: 'not-under-construction', scheme: scheme.id });
+const fillIri = (template: string, slug: string) => iriSchema.parse(template.replaceAll('{slug}', slug));
 const listOnlyGraphs = 'Only a concept graph can be listed A–Z; trees and polyhierarchies are always outlined.';
 
 export class Store {
@@ -210,6 +211,10 @@ export class Store {
         throw new DomainError(422, 'A set’s scheme and source IRI cannot be changed.');
       const set: ConceptSet = { ...fields, id: before?.id ?? `s_${randomUUID().replaceAll('-', '')}`,
         created: before?.created ?? this.version + 1, changed: this.version + 1 };
+      if (!before && !set.sourceUri) {
+        const template = this.scheme(set.scheme).iris?.set;
+        if (template) set.sourceUri = this.newIri(template, set, this.iriOwners());
+      }
       this.validateSets([...this.sets().filter(other => other.id !== set.id), set]);
       const breaking = !!before && (before.label !== set.label || before.members.some(member => !set.members.includes(member)) ||
         before.ordered !== set.ordered || JSON.stringify(before.recipe) !== JSON.stringify(set.recipe) || (set.ordered && JSON.stringify(before.members) !== JSON.stringify(set.members)));
@@ -305,6 +310,8 @@ export class Store {
         throw new DomainError(409, 'That source scheme is already imported.');
       if (data.sourceUri && this.collectionSourceUris().has(data.sourceUri))
         throw new DomainError(409, 'A collection IRI cannot also identify a scheme.');
+      if (data.sourceUri && this.rawTerms().some(term => term.sourceUri === data.sourceUri || term.aliases.includes(data.sourceUri!)))
+        throw new DomainError(409, 'A concept IRI cannot also identify a scheme.');
       if (data.outline === 'list' && data.hierarchy !== 'graph') throw new DomainError(422, listOnlyGraphs);
       if (data.slugUniqueDepths.length && data.hierarchy !== 'tree')
         throw new DomainError(422, 'Scheme-wide slug depths apply only to tree schemes.');
@@ -391,7 +398,9 @@ export class Store {
     })();
   }
   /**
-   * Moves a scheme, its terms and its collections to new IRIs in place, for a scheme that gets permanent IRIs.
+   * Moves a scheme, its terms and its collections to new IRIs in place, for a scheme that gets public IRIs.
+   * The scheme keeps the templates, so later terms and collections take their IRIs by themselves (see assignIris). A
+   * provisional term that has no IRI yet is left without one, since it takes its IRI when it is confirmed.
    * Term and set ids are unchanged. Each term keeps its former source IRI as an alias, so it still resolves;
    * scheme and collection IRIs have no aliases. Non-breaking changes are logged: scheme-changed, then one 'updated'
    * change carrying every moved term and every rebased collection, or, when no term moves, a set-changed per collection.
@@ -401,30 +410,28 @@ export class Store {
     return this.db.transaction(() => {
       this.expectVersion(data.expectedVersion);
       const before = this.scheme(id);
-      const fill = (template: string, slug: string) => iriSchema.parse(template.replaceAll('{slug}', slug));
-      const all = this.rawTerms(), mine = all.filter(term => term.scheme === id);
+      const all = this.rawTerms(), mine = all.filter(term => term.scheme === id && (term.sourceUri || term.status !== 'provisional'));
       const unslugged = mine.find(term => !term.slug);
       if (unslugged) throw new DomainError(422, `“${unslugged.label}” has no slug to build its IRI from.`);
       const sets = this.sets(id);
-      const termIris = new Map(mine.map(term => [term.id, fill(data.termIri, term.slug)]));
-      const setIris = new Map(sets.map(set => [set.id, fill(data.setIri, set.slug)]));
+      const termIris = new Map(mine.map(term => [term.id, fillIri(data.termIri, term.slug)]));
+      const setIris = new Map(sets.map(set => [set.id, fillIri(data.setIri, set.slug)]));
       const targets: [owner: string, iri: string][] = [[`scheme:${id}`, data.schemeIri],
         ...[...termIris].map(([term, iri]) => [`term:${term}`, iri] as [string, string]),
         ...[...setIris].map(([set, iri]) => [`set:${set}`, iri] as [string, string])];
       if (new Set(targets.map(([, iri]) => iri)).size !== targets.length)
         throw new DomainError(409, 'The new scheme, term and collection IRIs must all differ.');
       // Every identity that exists now, including the aliases rebased terms keep. A target may reuse only its own.
-      const owners = new Map<string, string>();
-      for (const scheme of this.schemes()) if (scheme.sourceUri) owners.set(scheme.sourceUri, `scheme:${scheme.id}`);
-      for (const set of this.sets()) if (set.sourceUri) owners.set(set.sourceUri, `set:${set.id}`);
-      for (const term of all) for (const iri of [term.sourceUri, ...term.aliases]) if (iri) owners.set(iri, `term:${term.id}`);
+      const owners = this.iriOwners(all);
       const clash = targets.find(([owner, iri]) => owners.has(iri) && owners.get(iri) !== owner);
       if (clash) throw new DomainError(409, `${clash[1]} already identifies ${owners.get(clash[1])!.replace(':', ' ')}.`);
-      const after: Scheme = { ...before, sourceUri: data.schemeIri };
+      const after: Scheme = { ...before, sourceUri: data.schemeIri, iris: { term: data.termIri, set: data.setIri } };
       const reason = data.reason || `Moved scheme ${id} to ${data.schemeIri}`;
-      if (before.sourceUri !== after.sourceUri) {
+      const moves = before.sourceUri !== after.sourceUri, remembers = before.iris?.term !== data.termIri || before.iris?.set !== data.setIri;
+      if (moves || remembers) {
         const n = this.log({ kind: 'scheme-changed', terms: [], before, after, breaking: false,
-          reason: `${reason}; scheme IRI ${before.sourceUri ?? '(none)'} → ${data.schemeIri}` });
+          reason: [reason, moves && `scheme IRI ${before.sourceUri ?? '(none)'} → ${data.schemeIri}`,
+            remembers && `new terms take ${data.termIri} when confirmed, and new collections ${data.setIri}`].filter(Boolean).join('; ') });
         this.db.prepare('UPDATE schemes SET body = ? WHERE id = ?').run(JSON.stringify(after), id);
         this.db.prepare('INSERT INTO scheme_revisions VALUES (?, ?, ?)').run(id, n, JSON.stringify(after));
       }
@@ -448,6 +455,43 @@ export class Store {
       }
       return { version: this.version, scheme: after, terms: 0, sets: setChanges.length };
     })();
+  }
+  /** Every IRI in use now and what it identifies (`term:<id>`, `set:<id>` or `scheme:<id>`), aliases and deleted collections included. */
+  private iriOwners(terms = this.rawTerms()): Map<string, string> {
+    const owners = new Map<string, string>();
+    for (const scheme of this.schemes()) if (scheme.sourceUri) owners.set(scheme.sourceUri, `scheme:${scheme.id}`);
+    for (const [iri, set] of this.collectionSourceUris()) owners.set(iri, `set:${set}`);
+    for (const term of terms) for (const iri of [term.sourceUri, ...term.aliases]) if (iri) owners.set(iri, `term:${term.id}`);
+    return owners;
+  }
+  /**
+   * The IRI a template gives a new term or collection. One IRI never identifies two things, so one in use is refused.
+   * One that nothing uses any more, as after deleting a scheme, is free: IRIs are provisional until a vocabulary's 1.0.
+   */
+  private newIri(template: string, item: { id: string; slug: string; label: string }, owners: Map<string, string>): string {
+    const iri = fillIri(template, item.slug), owner = owners.get(iri);
+    if (owner && owner !== `term:${item.id}`)
+      throw new DomainError(409, `“${item.label}” would get the address ${iri}, which already identifies ${owner.replace(':', ' ')}. `
+        + 'Choose a different slug.', { reason: 'iri-taken', iri });
+    return iri;
+  }
+  /** Gives each active term without a source IRI the address its scheme's template makes. Mutates the terms. */
+  private assignIris(terms: Term[]) {
+    const schemes = new Map(this.schemes().map(scheme => [scheme.id, scheme]));
+    const pending = terms.filter(term => term.status === 'active' && !term.sourceUri && schemes.get(term.scheme)?.iris);
+    if (!pending.length) return;
+    const owners = this.iriOwners();
+    for (const term of pending) {
+      term.sourceUri = this.newIri(schemes.get(term.scheme)!.iris!.term, term, owners);
+      owners.set(term.sourceUri, `term:${term.id}`);
+    }
+  }
+  /** Refuses terms that gain a scheme's IRI, as their own or as an alias (path aliases too): it would identify both. */
+  private refuseSchemeIris(terms: Term[], before = new Map<string, Term>()) {
+    const schemes = new Set(this.schemes().flatMap(scheme => scheme.sourceUri ?? []));
+    const had = (term: Term, iri: string) => before.get(term.id)?.sourceUri === iri || before.get(term.id)?.aliases.includes(iri);
+    if (terms.some(term => [term.sourceUri, ...term.aliases].some(iri => iri && schemes.has(iri) && !had(term, iri))))
+      throw new DomainError(409, 'A scheme IRI cannot also identify a concept.');
   }
   private rawTerms(at?: number): Term[] {
     const version = this.atVersion(at), schemes = new Map(this.schemes(version).map(scheme => [scheme.id, scheme]));
@@ -727,9 +771,11 @@ export class Store {
         data.links = [...data.links, { uri: source.uri, match: source.match }];
       const term: Term = { ...data, ...(source ? { source } : {}), slug: data.slug ?? '', formerSlugs: [], notations: uniqueNotations(data.notations), replacedBy: [], altLabels: [...new Set(data.altLabels)], id: `t_${randomUUID().replaceAll('-', '')}`, created: n, changed: n };
       this.mintSlugs([...this.rawTerms(), term]);
+      this.assignIris([term]);
       this.validateTerm(term);
       const alias = this.pathAlias(term);
       term.aliases = [...new Set([...term.aliases, ...(term.sourceUri ? [term.sourceUri] : []), ...(alias ? [alias] : [])])];
+      this.refuseSchemeIris([term]);
       this.log({ kind: 'added', terms: [term.id], before: null, after: term, breaking: false, reason: '' });
       this.persist(term, n);
       return this.lookup(term.id);
@@ -795,6 +841,7 @@ export class Store {
       this.validateTerm(term);
       const alias = this.pathAlias(term);
       if (alias) term.aliases = [alias];
+      this.refuseSchemeIris([term]);
       this.log({ kind: 'added', terms: [term.id], before: null, after: term, breaking: false, reason: `Proposed by ${proposer}`,
         author: proposer, proposal: term.proposal });
       this.persist(term, n);
@@ -909,6 +956,7 @@ export class Store {
         this.validateSets([...sets.filter(set => !setChanges.some(changed => changed.id === set.id)), ...setChanges]);
       }
       const term: Term = { ...before, ...fields, notations: uniqueNotations(fields.notations ?? before.notations), altLabels: [...new Set(fields.altLabels)], changed: this.version + 1 };
+      if (before.status === 'provisional') this.assignIris([term]);
       this.validateTerm(term);
       const renamed = before.label !== term.label;
       const removedRelation = before.relations.some(old => !term.relations.some(r => r.type === old.type && r.target === old.target));
@@ -941,6 +989,7 @@ export class Store {
       oldViews.get(term.id)?.depth !== candidateViews.get(term.id)?.depth)
       .map(term => ({ ...term, changed: n }));
     if (!changed.length) throw new DomainError(422, 'This operation would not change any terms.');
+    this.refuseSchemeIris(changed, old);
     const primaryAfter = changed.find(term => term.id === primary) ?? changed[0];
     this.log({ kind, terms: changed.map(term => term.id), before: old.get(primary) ?? null,
       after: primaryAfter, beforeTerms: changed.flatMap(term => old.has(term.id) ? [old.get(term.id)!] : []),
@@ -1097,6 +1146,7 @@ export class Store {
         return JSON.stringify(after) === JSON.stringify(set) ? [] : [{ ...after, changed: this.version + 1 }];
       }) : [];
       this.mintSlugs(terms);
+      if (operation.kind === 'split') this.assignIris(replacements);
       const result = this.commitTerms(terms, kinds[operation.kind], operation.reason, id, true, setChanges);
       return { ...result, affectedSets: this.sets().flatMap(set => {
         const before = beforeExpansions.get(set.id)!, after = this.expandSet(set.id);

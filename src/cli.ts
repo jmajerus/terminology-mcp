@@ -14,6 +14,7 @@ Renames change the display name and preserve the scheme ID.
 Construction on lets agents edit the scheme over MCP; off, they may only propose terms.
 Rebase moves a scheme, its terms and its collections to new IRIs in place; {slug} in a template
 is each term's or collection's slug. Ids are kept, and each term keeps its former IRI as an alias.
+The scheme remembers the templates, so later terms get their IRIs when confirmed, and collections when created.
   e.g. rebase iasp --scheme-iri https://id.linkcite.org/iasp/scheme
        --term-iri 'https://id.linkcite.org/iasp/{slug}' --set-iri 'https://id.linkcite.org/iasp/collections/{slug}'
 Every command previews by default; pass --yes to apply.

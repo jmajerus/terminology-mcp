@@ -101,8 +101,10 @@ test('rebase handles an empty scheme and a collections-only change', t => {
   s2.rebaseScheme('v', { ...rebase, expectedVersion: s2.version });
   const start = s2.version;
   const only = s2.rebaseScheme('v', { ...rebase, setIri: 'https://id.example.org/v/sets/{slug}', expectedVersion: start });
-  assert.deepEqual([only.terms, only.sets, only.version], [0, 1, start + 1]);
+  assert.deepEqual([only.terms, only.sets, only.version], [0, 1, start + 2]);
   assert.equal(s2.conceptSet(set.id).sourceUri, 'https://id.example.org/v/sets/core');
-  const [change] = s2.changes(start);
+  // The scheme remembers the new pattern first, then its collection moves.
+  const [remembered, change] = s2.changes(start);
+  assert.equal(remembered.kind, 'scheme-changed');
   assert.deepEqual([change.kind, change.breaking, change.afterSets![0].sourceUri], ['set-changed', false, 'https://id.example.org/v/sets/core']);
 });

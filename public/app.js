@@ -719,6 +719,9 @@ $('#scheme-settings').onclick = () => {
   // Only a signed-in editor may change it; the server refuses LAN callers, who could be agents.
   $('#scheme-construction').disabled = viewer.via !== 'access';
   $('#scheme-construction-note').hidden = viewer.via === 'access';
+  $('#scheme-iris').hidden = !scheme().iris;
+  $('#scheme-term-iri').textContent = scheme().iris?.term ?? '';
+  $('#scheme-set-iri').textContent = scheme().iris?.set ?? '';
   $('#scheme-error').textContent = '';
   $('#scheme-dialog').showModal();
 };
