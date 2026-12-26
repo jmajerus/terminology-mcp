@@ -82,7 +82,7 @@ Changes to existing terms, and imports, also carry `beforeTerms` and
 renamed term and the children reparented by a merge. Set changes carry
 `beforeSets` and `afterSets`. Replacing each local term with its
 `afterTerms` snapshot (or `after` for an `added` term) is enough to stay
-correct; the kind says why it changed. In a scheme with permanent addresses
+correct; the kind says why it changed. In a scheme with public addresses
 ([rebase](deployment.md)), a term first carries its `sourceUri` in the change
 that makes it active, so key on its id rather than on an address it lacks
 while provisional. An `added` term copied from another

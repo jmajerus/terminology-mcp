@@ -67,15 +67,21 @@ or split from an active term), and each collection when it is created:
 
 - A provisional term has no address yet, and rebase leaves it without one, so
   its slug can still be corrected before you confirm it.
-- An address is permanent. Changing a slug later doesn't change it, and one
-  that is or was in use is refused with a 409, so choose another slug. In a
-  scheme whose slugs are unique only among siblings, that includes two terms
-  with the same slug under different parents. Addresses from a deleted scheme
-  stay reserved too, except for a scheme added again under the same ID.
-  Addresses you give yourself, in an import or a rebase, may reuse them.
-- Running rebase again with the same patterns moves any term or collection
-  whose slug has changed since, so only do that on purpose. With new patterns
-  it moves everything, and later terms follow the new ones.
+- One address never identifies two things. One already in use is refused with
+  a 409, so choose another slug. In a scheme whose slugs are unique only among
+  siblings, that includes two terms with the same slug under different parents.
+- Changing a slug later doesn't change the address by itself. Running rebase
+  again with the same patterns moves any term or collection whose slug has
+  changed since. With new patterns it moves everything, and later terms follow
+  the new ones.
+
+Addresses stay provisional until the vocabulary is formally published at
+version 1.0 or later ([id-linkcite's rules for
+IRIs](https://github.com/jmajerus/id-linkcite#rules-for-iris)): until then you
+can rename, rebase, merge or delete as the vocabulary develops, and the
+addresses of a deleted scheme can be used again. From 1.0 on, every published
+address must keep its meaning, so don't rebase the scheme or delete it. The
+store doesn't know a vocabulary's version, so it doesn't enforce this.
 
 A scheme rebased before this was added has no patterns yet: run the same
 command once more to record them.

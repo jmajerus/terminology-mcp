@@ -97,7 +97,7 @@ test('an address already in use is refused and nothing is saved', t => {
     assert.equal(store.version, before);
   };
   // The same slug under another parent is allowed until it needs the same address.
-  refused(() => confirm(nested), /“First” would get the address https:\/\/id\.example\.org\/v\/first, which already identifies term t_.*choose a different slug/);
+  refused(() => confirm(nested), /“First” would get the address https:\/\/id\.example\.org\/v\/first, which already identifies term t_.*Choose a different slug/);
   store.operate(nested.id, { kind: 'slug', slug: 'parent-first', expectedVersion: store.version });
   assert.equal(confirm(nested).sourceUri, `${base}parent-first`);
   refused(() => add('Scheme', { status: 'active' }), /already identifies scheme v/);
@@ -107,28 +107,19 @@ test('an address already in use is refused and nothing is saved', t => {
   refused(() => store.saveSet({ scheme: 'v', slug: 'core', label: 'Again' }, store.version), /already identifies set s_/);
 });
 
-test('a deleted scheme’s addresses are not given out again, except to the same scheme added again', t => {
-  const { store, first } = fixture(t);
-  const set = store.saveSet({ scheme: 'v', slug: 'core', label: 'Core' }, store.version);
+test('addresses are provisional: a deleted scheme’s can be given out again, and a rebase moves a term to its new slug', t => {
+  const { store, first, rebase } = fixture(t);
+  store.operate(first.id, { kind: 'slug', slug: 'initial', expectedVersion: store.version });
+  assert.equal(store.lookup(first.id).sourceUri, `${base}first`);
+  assert.equal(rebase().terms, 1);
+  assert.equal(store.lookup(first.id).sourceUri, `${base}initial`);
+  // The former address still finds the term.
+  assert.equal(store.lookup(`${base}first`).id, first.id);
+  store.saveSet({ scheme: 'v', slug: 'core', label: 'Core' }, store.version);
   store.deleteScheme('v', store.version);
-  // Another scheme takes over the patterns, with an IRI of its own.
-  const rebase = (id: string, schemeIri: string) => store.rebaseScheme(id, { ...patterns, schemeIri, expectedVersion: store.version });
-  rebase('plain', 'https://id.example.org/plain');
-  const start = store.version;
-  const refused = (work: () => unknown, pattern: RegExp) => assert.throws(work, (error: { status: number; message: string }) =>
-    error.status === 409 && pattern.test(error.message));
-  refused(() => store.addTerm({ scheme: 'plain', label: 'First', status: 'active' }), new RegExp(`already identifies term ${first.id} in a deleted scheme`));
-  refused(() => store.addTerm({ scheme: 'plain', label: 'Scheme', status: 'active' }), /already identifies scheme v, now deleted/);
-  refused(() => store.saveSet({ scheme: 'plain', slug: 'core', label: 'Core' }, store.version), new RegExp(`already identifies set ${set.id} in a deleted scheme`));
-  assert.equal(store.version, start);
-  // A reimport gives its addresses explicitly, under the same ID or another.
-  const plan = (id: string) => ({ scheme: { id, label: 'V', hierarchy: 'graph', sourceUri: patterns.schemeIri },
-    terms: [{ key: `${base}kept`, label: 'Kept' }], sets: [{ key: `${base}collections/core`, slug: 'core', label: 'Core', members: [`${base}kept`] }] });
-  store.preview(() => store.importScheme(plan('elsewhere'), store.version));
-  store.importScheme(plan('v'), store.version);
-  // The scheme is back under its own ID, so a term left out of the import can take its old address again.
-  rebase('v', patterns.schemeIri);
-  assert.equal(store.addTerm({ scheme: 'v', label: 'First', status: 'active' }).sourceUri, `${base}first`);
+  store.rebaseScheme('plain', { ...patterns, expectedVersion: store.version });
+  assert.equal(store.addTerm({ scheme: 'plain', label: 'First', status: 'active' }).sourceUri, `${base}first`);
+  assert.equal(store.saveSet({ scheme: 'plain', slug: 'core', label: 'Core' }, store.version).sourceUri, `${base}collections/core`);
 });
 
 test('a scheme and a term never share an address, whichever comes first', t => {
@@ -145,6 +136,20 @@ test('a scheme and a term never share an address, whichever comes first', t => {
   refused(() => store.importScheme({ scheme, terms: [{ key: patterns.schemeIri, label: 'Imported' }] }, start), /scheme IRI cannot also identify a concept/);
   refused(() => store.importScheme({ scheme: { ...scheme, sourceUri: 'https://example.org/same' }, terms: [{ key: 'https://example.org/same', label: 'Same' }] }, start),
     /scheme IRI cannot also identify a concept/);
+});
+
+test('a tree term’s generated path alias can’t be a scheme’s address either', t => {
+  const store = new Store(':memory:'); t.after(() => store.close());
+  store.addScheme({ id: 'v', label: 'V', hierarchy: 'tree', sourceUri: 'v:taken' });
+  const term = store.addTerm({ scheme: 'v', label: 'Free', status: 'active' }), start = store.version;
+  const refused = (work: () => unknown) => {
+    assert.throws(work, (error: { status: number; message: string }) => error.status === 409 && /scheme IRI cannot also identify a concept/.test(error.message));
+    assert.equal(store.version, start);
+  };
+  refused(() => store.addTerm({ scheme: 'v', label: 'Taken' }));
+  refused(() => store.editTerm(term.id, { label: 'Taken', altLabels: [], scopeNote: '', links: [], notations: [], relations: [], status: 'active', expectedChanged: term.changed }));
+  refused(() => store.importScheme({ scheme: { id: 'w', label: 'W', hierarchy: 'tree', sourceUri: 'w:root' }, terms: [{ key: 'https://example.org/root', label: 'Root' }] }, start));
+  assert.equal(store.addTerm({ scheme: 'v', label: 'Other' }).aliases[0], 'v:other');
 });
 
 test('a rebase refuses patterns that cannot make an address, even with nothing to move yet', t => {
