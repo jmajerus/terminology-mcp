@@ -117,8 +117,10 @@ export const schemeSettingsSchema = z.object({
   outline: schemeSchema.shape.outline.unwrap().optional(), underConstruction: z.boolean().optional(),
   expectedVersion: z.number().int().nonnegative(),
 }).strict();
-// An IRI template with a {slug} placeholder, filled with each term's or collection's slug.
-const iriTemplate = z.string().trim().min(1).max(2000).refine(value => value.includes('{slug}'), 'Include {slug} in the IRI template.');
+// An IRI template with a {slug} placeholder, filled with each term's or collection's slug. The scheme keeps it for later
+// slugs, so it must make a valid IRI with any of them: the longest slug, starting with a digit, is the hardest case.
+const iriTemplate = z.string().trim().min(1).max(2000).refine(value => value.includes('{slug}'), 'Include {slug} in the IRI template.')
+  .refine(value => iriSchema.safeParse(value.replaceAll('{slug}', '0'.repeat(80))).success, 'The IRI template must make an absolute IRI of at most 2000 characters for any slug.');
 export const rebaseSchemeSchema = z.object({
   schemeIri: iriSchema, termIri: iriTemplate, setIri: iriTemplate,
   reason: z.string().trim().max(2000).default(''), expectedVersion: z.number().int().nonnegative(),

@@ -107,6 +107,58 @@ test('an address already in use is refused and nothing is saved', t => {
   refused(() => store.saveSet({ scheme: 'v', slug: 'core', label: 'Again' }, store.version), /already identifies set s_/);
 });
 
+test('a deleted scheme’s addresses are not given out again, except to the same scheme added again', t => {
+  const { store, first } = fixture(t);
+  const set = store.saveSet({ scheme: 'v', slug: 'core', label: 'Core' }, store.version);
+  store.deleteScheme('v', store.version);
+  // Another scheme takes over the patterns, with an IRI of its own.
+  const rebase = (id: string, schemeIri: string) => store.rebaseScheme(id, { ...patterns, schemeIri, expectedVersion: store.version });
+  rebase('plain', 'https://id.example.org/plain');
+  const start = store.version;
+  const refused = (work: () => unknown, pattern: RegExp) => assert.throws(work, (error: { status: number; message: string }) =>
+    error.status === 409 && pattern.test(error.message));
+  refused(() => store.addTerm({ scheme: 'plain', label: 'First', status: 'active' }), new RegExp(`already identifies term ${first.id} in a deleted scheme`));
+  refused(() => store.addTerm({ scheme: 'plain', label: 'Scheme', status: 'active' }), /already identifies scheme v, now deleted/);
+  refused(() => store.saveSet({ scheme: 'plain', slug: 'core', label: 'Core' }, store.version), new RegExp(`already identifies set ${set.id} in a deleted scheme`));
+  assert.equal(store.version, start);
+  // A reimport gives its addresses explicitly, under the same ID or another.
+  const plan = (id: string) => ({ scheme: { id, label: 'V', hierarchy: 'graph', sourceUri: patterns.schemeIri },
+    terms: [{ key: `${base}kept`, label: 'Kept' }], sets: [{ key: `${base}collections/core`, slug: 'core', label: 'Core', members: [`${base}kept`] }] });
+  store.preview(() => store.importScheme(plan('elsewhere'), store.version));
+  store.importScheme(plan('v'), store.version);
+  // The scheme is back under its own ID, so a term left out of the import can take its old address again.
+  rebase('v', patterns.schemeIri);
+  assert.equal(store.addTerm({ scheme: 'v', label: 'First', status: 'active' }).sourceUri, `${base}first`);
+});
+
+test('a scheme and a term never share an address, whichever comes first', t => {
+  const { store } = fixture(t);
+  const start = store.version;
+  const refused = (work: () => unknown, pattern: RegExp) => {
+    assert.throws(work, (error: { status: number; message: string }) => error.status === 409 && pattern.test(error.message));
+    assert.equal(store.version, start);
+  };
+  const scheme = { id: 'new', label: 'New', hierarchy: 'graph' };
+  refused(() => store.addScheme({ ...scheme, sourceUri: `${base}first` }), /concept IRI cannot also identify a scheme/);
+  for (const own of [{ sourceUri: patterns.schemeIri }, { aliases: [patterns.schemeIri] }])
+    refused(() => store.addTerm({ scheme: 'v', label: 'Own', status: 'active', ...own }), /scheme IRI cannot also identify a concept/);
+  refused(() => store.importScheme({ scheme, terms: [{ key: patterns.schemeIri, label: 'Imported' }] }, start), /scheme IRI cannot also identify a concept/);
+  refused(() => store.importScheme({ scheme: { ...scheme, sourceUri: 'https://example.org/same' }, terms: [{ key: 'https://example.org/same', label: 'Same' }] }, start),
+    /scheme IRI cannot also identify a concept/);
+});
+
+test('a rebase refuses patterns that cannot make an address, even with nothing to move yet', t => {
+  const { store } = fixture(t);
+  store.addTerm({ scheme: 'plain', label: 'Draft' });
+  const start = store.version;
+  // Without a scheme name, with one that depends on the slug, with a space, and too long once a slug is filled in.
+  for (const bad of ['not-an-iri/{slug}', '{slug}:x', 'https://id.example.org/a b/{slug}', `https://id.example.org/${'a'.repeat(1960)}/{slug}`])
+    for (const key of ['termIri', 'setIri'])
+      assert.throws(() => store.rebaseScheme('plain', { ...patterns, schemeIri: 'https://id.example.org/plain', [key]: bad, expectedVersion: start }), /must make an absolute IRI/);
+  assert.equal(store.version, start);
+  assert.equal(store.schemes().find(scheme => scheme.id === 'plain')!.iris, undefined);
+});
+
 test('rebasing again records patterns without moving terms, leaves provisional terms without an address, and can change the pattern', t => {
   const { store, first, rebase, add } = fixture(t);
   const draft = add('Draft'), start = store.version;

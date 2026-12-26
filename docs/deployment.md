@@ -70,7 +70,9 @@ or split from an active term), and each collection when it is created:
 - An address is permanent. Changing a slug later doesn't change it, and one
   that is or was in use is refused with a 409, so choose another slug. In a
   scheme whose slugs are unique only among siblings, that includes two terms
-  with the same slug under different parents.
+  with the same slug under different parents. Addresses from a deleted scheme
+  stay reserved too, except for a scheme added again under the same ID.
+  Addresses you give yourself, in an import or a rebase, may reuse them.
 - Running rebase again with the same patterns moves any term or collection
   whose slug has changed since, so only do that on purpose. With new patterns
   it moves everything, and later terms follow the new ones.
