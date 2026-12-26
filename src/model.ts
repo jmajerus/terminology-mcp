@@ -87,8 +87,10 @@ export const schemeSchema = z.object({
  * or importing a scheme), so every scheme starts without it and a file cannot turn it on.
  * `iris`: the {slug} templates of the scheme's public addresses, kept by its last rebase. A term takes its address
  * when it becomes active, and a collection when it is created. It is a setting alone too.
+ * `published`: the vocabulary is out at version 1.0 or later, so its addresses are permanent. Rebasing or deleting the
+ * scheme, or deleting one of its collections, is refused. It is a setting alone too.
  */
-export type Scheme = z.infer<typeof schemeSchema> & { created: number; deleted?: boolean; underConstruction?: boolean;
+export type Scheme = z.infer<typeof schemeSchema> & { created: number; deleted?: boolean; underConstruction?: boolean; published?: boolean;
   iris?: { term: string; set: string } };
 export type CreateTerm = z.infer<typeof createTermSchema>;
 export type EditTerm = z.infer<typeof editTermSchema>;
@@ -114,7 +116,7 @@ export const schemeSettingsSchema = z.object({
   label: schemeSchema.shape.label.optional(), description: schemeSchema.shape.description.removeDefault().optional(),
   maxDepth: z.number().int().min(0).max(500).nullable().optional(),
   slugScope: schemeSchema.shape.slugScope.unwrap().optional(), proposalSource: schemeSchema.shape.proposalSource.unwrap().optional(),
-  outline: schemeSchema.shape.outline.unwrap().optional(), underConstruction: z.boolean().optional(),
+  outline: schemeSchema.shape.outline.unwrap().optional(), underConstruction: z.boolean().optional(), published: z.boolean().optional(),
   expectedVersion: z.number().int().nonnegative(),
 }).strict();
 // An IRI template with a {slug} placeholder, filled with each term's or collection's slug. The scheme keeps it for later

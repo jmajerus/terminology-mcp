@@ -14,6 +14,10 @@ const notUnderConstruction = (scheme: Scheme, also = false) => new DomainError(4
   `${also ? 'This edit also changes' : 'Agents cannot edit'} “${scheme.label}”, which is not under construction. `
   + 'Agents may only propose terms there (propose_term); its owner can mark it under construction, or make the edit in the web editor.',
   { reason: 'not-under-construction', scheme: scheme.id });
+const refusePublished = (scheme: Scheme, action: string) => {
+  if (scheme.published) throw new DomainError(409, `“${scheme.label}” is published, so its addresses are permanent: ${action} is refused. `
+    + 'If it was marked published by mistake, its owner can turn that off in Scheme settings or with terminology-admin published.', { reason: 'published', scheme: scheme.id });
+};
 const fillIri = (template: string, slug: string) => iriSchema.parse(template.replaceAll('{slug}', slug));
 const listOnlyGraphs = 'Only a concept graph can be listed A–Z; trees and polyhierarchies are always outlined.';
 
@@ -228,6 +232,7 @@ export class Store {
     return this.db.transaction(() => {
       this.expectVersion(expectedVersion);
       const before = this.conceptSet(id);
+      refusePublished(this.scheme(before.scheme), 'deleting a collection');
       if (this.sets().some(set => set.members.includes(id))) throw new DomainError(422, 'Remove this set from its parent collections first.');
       const after = { ...before, deleted: true, changed: this.version + 1 };
       this.log({ kind: 'set-deleted', terms: [...new Set(setReferences(before))].filter(id => id.startsWith('t_')), before, after,
@@ -332,6 +337,7 @@ export class Store {
     return this.db.transaction(() => {
       this.expectVersion(expectedVersion);
       const before = this.scheme(id), all = this.rawTerms();
+      refusePublished(before, 'deleting it');
       const removed = all.filter(term => term.scheme === id), ids = new Set(removed.map(term => term.id));
       const beforeTerms = all.filter(term => term.scheme !== id && term.relations.some(relation => ids.has(relation.target)));
       const n = this.version + 1;
@@ -370,6 +376,9 @@ export class Store {
       if (after.maxDepth === undefined) delete after.maxDepth;
       if (data.underConstruction !== undefined) after.underConstruction = data.underConstruction;
       if (!after.underConstruction) delete after.underConstruction;
+      if (data.published !== undefined) after.published = data.published;
+      if (!after.published) delete after.published;
+      if (after.published && !before.published) this.checkPublishable(after);
       if (after.slugScope === 'scheme') after.slugUniqueDepths = [];
       if (after.outline === 'list' && after.hierarchy !== 'graph') throw new DomainError(422, listOnlyGraphs);
       const reasons = [
@@ -385,6 +394,8 @@ export class Store {
           && (after.outline === 'list' ? 'The editor lists the concepts A–Z' : 'The editor outlines the broader hierarchy'),
         after.underConstruction !== before.underConstruction
           && (after.underConstruction ? 'Under construction: agents may edit this scheme' : 'No longer under construction: agents may only propose terms'),
+        after.published !== before.published
+          && (after.published ? 'Published: its addresses are permanent' : 'No longer published: its addresses may change again'),
       ].filter((reason): reason is string => Boolean(reason));
       if (!reasons.length) return before;
       const schemes = new Map(this.schemes().map(scheme => [scheme.id, scheme.id === id ? after : scheme]));
@@ -396,6 +407,13 @@ export class Store {
       this.db.prepare('INSERT INTO scheme_revisions VALUES (?, ?, ?)').run(id, n, JSON.stringify(after));
       return after;
     })();
+  }
+  /** A scheme can be published once everything in it, provisional terms aside, has its address: publishing fixes them. */
+  private checkPublishable(scheme: Scheme) {
+    const missing = [...this.rawTerms().filter(term => term.scheme === scheme.id && term.status === 'active'), ...this.sets(scheme.id)].filter(item => !item.sourceUri);
+    if (scheme.sourceUri && scheme.iris && !missing.length) return;
+    throw new DomainError(422, `“${scheme.label}” can’t be published yet: ${!scheme.sourceUri || !scheme.iris ? 'it has no address patterns'
+      : `“${missing[0].label}”${missing.length > 1 ? ` and ${missing.length - 1} more` : ''} has no address`}. Run terminology-admin rebase first.`);
   }
   /**
    * Moves a scheme, its terms and its collections to new IRIs in place, for a scheme that gets public IRIs.
@@ -410,6 +428,7 @@ export class Store {
     return this.db.transaction(() => {
       this.expectVersion(data.expectedVersion);
       const before = this.scheme(id);
+      refusePublished(before, 'rebasing it');
       const all = this.rawTerms(), mine = all.filter(term => term.scheme === id && (term.sourceUri || term.status !== 'provisional'));
       const unslugged = mine.find(term => !term.slug);
       if (unslugged) throw new DomainError(422, `“${unslugged.label}” has no slug to build its IRI from.`);

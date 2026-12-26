@@ -48,6 +48,7 @@ deployment's own Node.js runtime, as the `terminology-mcp` service account
 terminology-admin delete my-scheme
 terminology-admin rename my-scheme "New name"
 terminology-admin construction my-scheme on
+terminology-admin published my-scheme on
 terminology-admin rebase my-scheme --scheme-iri https://id.example.org/v/scheme \
   --term-iri 'https://id.example.org/v/{slug}' --set-iri 'https://id.example.org/v/collections/{slug}'
 ```
@@ -55,7 +56,8 @@ terminology-admin rebase my-scheme --scheme-iri https://id.example.org/v/scheme 
 These commands preview changes. Append `--yes` to apply. Rename changes the
 display name and preserves the scheme ID. Construction `on` lets agents edit the
 scheme over MCP, and `off` stops them (see
-[schemes under construction](mcp.md#schemes-under-construction)). Rebase gives a scheme, its terms and
+[schemes under construction](mcp.md#schemes-under-construction)). Published `on`
+makes a scheme's addresses permanent (see [published schemes](#published-schemes)). Rebase gives a scheme, its terms and
 its collections new IRIs (`{slug}` is each term's or collection's slug) without
 changing their ids; each term keeps its former IRI as an alias, so it still
 resolves. Subscribers see a `scheme-changed` change and one `updated` change
@@ -80,8 +82,8 @@ version 1.0 or later ([id-linkcite's rules for
 IRIs](https://github.com/jmajerus/id-linkcite#rules-for-iris)): until then you
 can rename, rebase, merge or delete as the vocabulary develops, and the
 addresses of a deleted scheme can be used again. From 1.0 on, every published
-address must keep its meaning, so don't rebase the scheme or delete it. The
-store doesn't know a vocabulary's version, so it doesn't enforce this.
+address must keep its meaning: mark the scheme
+[published](#published-schemes), so the store enforces that.
 
 A scheme rebased before this was added has no patterns yet: run the same
 command once more to record them.
@@ -111,6 +113,37 @@ The CLI recognizes deployed releases by their `deployed.json` record and default
 to `/var/lib/terminology-mcp/terminology.sqlite`; `--db` and `TERMINOLOGY_DB`
 override that default. Shell sessions do not inherit the systemd service’s
 environment or database permissions.
+
+### Published schemes
+
+A scheme's `published` setting makes its addresses permanent. It is off for
+every new and imported scheme. Turn it on for version 1.0, before exporting
+that release:
+
+1. If any slug has changed since the last rebase, run rebase once more. After
+   publishing, those addresses can no longer follow their slugs.
+2. Run `terminology-admin published my-scheme on --yes`, or choose
+   **Scheme settings → Addresses** in the editor on its Cloudflare Access
+   hostname. It is refused until the scheme has address patterns, and all its
+   active terms and collections have addresses.
+3. Export with `--version-info 1.0`. The store doesn't record the version, so
+   it can't check that you did step 2.
+
+While it is on:
+
+- Rebasing the scheme, deleting it, or deleting one of its collections is
+  refused with a 409. Terms are never deleted, only retired, so every address
+  stays with what it was given to, and no new term, collection or scheme can
+  take it.
+- Everything else works as before. Terms can be added, renamed, moved, merged,
+  split and retired, and new ones get their addresses as usual. Those are
+  permanent from the start, so check a slug before confirming its term.
+- The editor marks the scheme **PUBLISHED**.
+
+Only a signed-in editor or the server's command line changes the setting; a LAN
+request gets a 403. Turning it off is meant for a mistake. The changelog records
+it, but nothing then protects the addresses already released. An export doesn't
+carry the setting.
 
 ## VS Code deployment controls
 

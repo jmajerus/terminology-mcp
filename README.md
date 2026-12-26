@@ -130,6 +130,10 @@ node dist/cli.js construction my-scheme on
 node dist/cli.js construction my-scheme on --yes
 ```
 
+When a vocabulary reaches version 1.0, make its addresses permanent with
+`node dist/cli.js published my-scheme on`, or in **Scheme settings** when
+signed in. See [published schemes](docs/deployment.md#published-schemes).
+
 Use **Import SKOS…** to add a scheme from a Turtle file or SPARQL endpoint,
 and **Export SKOS ↓** to download the current scheme. Imports preserve source
 IRIs and all five SKOS mapping types; preview reports omitted data before saving.

@@ -116,6 +116,7 @@ a tree requires a separately reviewed transformation and is not performed here.
 | Status, aliases, hierarchy, admission test | `term:status`, `term:alias`, `term:hierarchy`, `term:admissionTest` | Application extensions |
 | Slugs and scheme depth rules | `term:slug`, `term:formerSlug`, `term:slugUniqueDepth`, `term:maxDepth` (integers), `term:slugScope` (`siblings` or `scheme`), `term:outline` (`hierarchy` or `list`), `term:proposalSource` (`required` or `optional`) | Application extensions |
 | Address patterns | Not exported | A rebased scheme's patterns for new addresses. Rebase an imported scheme to set them |
+| Published | Not exported | Whether the scheme's addresses are permanent is a setting of this workspace. An imported scheme starts without it |
 | Under construction | `term:underConstruction` (`true`) | Exported while agents may edit the scheme. An import warns about it and starts without it, since who may edit is this workspace's decision |
 
 Here `dct:` is `http://purl.org/dc/terms/`, and `term:` is

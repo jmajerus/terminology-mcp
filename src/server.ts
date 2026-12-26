@@ -247,11 +247,13 @@ export function createApp(store: Store, options: { demo?: boolean; origins?: str
         }
         const schemeMatch = url.pathname.match(/^\/api\/schemes\/([^/]+)$/);
         if (schemeMatch && req.method === 'PATCH') {
-          const input = await body(req), construction = typeof input === 'object' && input !== null && 'underConstruction' in input;
-          // Whether agents may edit a scheme is the owner's decision. A LAN caller names itself, so it could be an agent.
-          if (construction && identity.via !== 'access') throw new DomainError(403, 'Marking a scheme under construction needs a signed-in editor. '
-            + 'Open the editor on its Cloudflare Access hostname, or run terminology-admin construction on the server.');
-          json(res, 200, { scheme: store.updateScheme(segment(schemeMatch[1]), input, construction ? caller : undefined), version: store.version }); return;
+          const input = await body(req), has = (key: string) => typeof input === 'object' && input !== null && key in input;
+          // Whether agents may edit a scheme, and whether its addresses are permanent, are the owner's decisions. A LAN caller
+          // names itself, so it could be an agent.
+          const owners = has('underConstruction') || has('published');
+          if (owners && identity.via !== 'access') throw new DomainError(403, `Marking a scheme ${has('underConstruction') ? 'under construction' : 'published'} needs a signed-in editor. `
+            + `Open the editor on its Cloudflare Access hostname, or run terminology-admin ${has('underConstruction') ? 'construction' : 'published'} on the server.`);
+          json(res, 200, { scheme: store.updateScheme(segment(schemeMatch[1]), input, owners ? caller : undefined), version: store.version }); return;
         }
         if (req.method === 'GET' && url.pathname === '/api/subscribers') {
           json(res, 200, { log: store.logId, version: store.version, subscribers: store.subscribers() }); return;

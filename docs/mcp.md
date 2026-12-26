@@ -134,7 +134,8 @@ CONSTRUCTION**.
 - **Some additions get a public address.** In a rebased scheme
   ([rebase](deployment.md)), a term an agent adds as active, or confirms, gets
   its public address at once from its slug, as does a set it creates. Adding it
-  as provisional leaves that to whoever confirms it.
+  as provisional leaves that to whoever confirms it. In a
+  [published](deployment.md#published-schemes) scheme that address is permanent.
 - **Merging and retiring can't be undone**, by an agent or in the editor. The
   retired term stays readable and its slug stays reserved, and before and after
   are in the changelog, but restoring it means adding a new term.
