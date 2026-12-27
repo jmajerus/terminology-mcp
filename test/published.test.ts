@@ -6,6 +6,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { Store } from '../src/store.js';
 import { createApp } from '../src/server.js';
@@ -74,6 +76,34 @@ test('a published address stays with what it was given to, through every edit st
     refused(() => store.addScheme({ id: 'taker', label: 'Taker', hierarchy: 'graph', sourceUri: base + iri }), 409, /./);
     refused(() => rebase('other', { schemeIri: base + iri }), 409, /already identifies/);
   }
+});
+
+test('editing a published collection can’t drop or change its address, over HTTP or MCP', async t => {
+  const { store, set } = fixture(t);
+  store.updateScheme('v', { underConstruction: true, expectedVersion: store.version });
+  const address = `${base}collections/core`, { id, created: _created, changed: _changed, ...fields } = store.conceptSet(set.id);
+  assert.equal(fields.sourceUri, address);
+  const server = createApp(store).listen(0, '127.0.0.1');
+  await once(server, 'listening'); t.after(() => server.close());
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const patch = (sourceUri?: string) => fetch(`${url}/api/sets/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ set: { ...fields, label: 'Edited', sourceUri }, expectedVersion: store.version }) });
+  const before = store.version;
+  for (const sourceUri of [undefined, `${base}collections/other`]) {
+    const response = await patch(sourceUri);
+    assert.equal(response.status, 422); assert.match(await response.text(), /source IRI cannot be changed/);
+  }
+  assert.equal(store.version, before);
+  assert.equal((await patch(address)).status, 200);
+  assert.deepEqual([store.conceptSet(id).label, store.conceptSet(id).sourceUri], ['Edited', address]);
+  // save_set takes no address, and keeps the one the collection has.
+  const client = new Client({ name: 'published-test', version: '1' });
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${url}/mcp`))); t.after(() => client.close());
+  const save = (more: object) => client.callTool({ name: 'save_set', arguments: { id, label: 'By an agent', expectedVersion: store.version, agent: 'test', ...more } });
+  assert.ok((await save({ sourceUri: `${base}collections/other` })).isError);
+  const saved = await save({});
+  assert.ok(!saved.isError, JSON.stringify(saved.content));
+  assert.deepEqual([store.conceptSet(id).label, store.conceptSet(id).sourceUri], ['By an agent', address]);
 });
 
 test('a scheme can be published only once everything active in it has an address', t => {
