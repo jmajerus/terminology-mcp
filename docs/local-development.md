@@ -41,7 +41,8 @@ does not advance the changelog. Revisions are full term snapshots rather
 than event replay; historical reads select the last revision at or before N.
 Schemes have revisions too. Only the name, description, maximum depth, slug
 scope, proposal rule, (for a concept graph) outline and whether it is
-[under construction](mcp.md#schemes-under-construction) can change after creation: **Scheme settings** in the outline (or
+[under construction](mcp.md#schemes-under-construction) or
+[published](deployment.md#published-schemes) can change after creation: **Scheme settings** in the outline (or
 `PATCH /api/schemes/:id`) logs a `scheme-changed` change, and every active or
 provisional term must already fit a new depth limit. Retired terms are exempt: they are read-only and keep the place
 they retired from. Once set, adding, moving or importing a term deeper than
@@ -214,7 +215,7 @@ conflicts 409, and missing resources 404, with `{ "error": "…" }` bodies.
 | GET | `/api/changes?since=N&term=ID&scheme=ID` | Ordered changes after N; optional affected-term and scheme filters (unknown scheme: 404) |
 | GET | `/api/schemes/:id/slugs/:slug?parent=REF&depth=D&at=N` | Resolve a current or former slug; `parent` (ID, alias or slug) or `depth` narrows it |
 | POST | `/api/schemes` | Create `{id, label, hierarchy, description?, admissionTest?, slugUniqueDepths?, maxDepth?, slugScope?, proposalSource?}` |
-| PATCH | `/api/schemes/:id` | Change settings `{label?, description?, maxDepth?, slugScope?, proposalSource?, outline?, underConstruction?, expectedVersion}` (`outline: "list"` only for a concept graph; `underConstruction` only signed in through Cloudflare Access, 403 on the LAN); settings left out keep their value, and `maxDepth: null` removes the limit |
+| PATCH | `/api/schemes/:id` | Change settings `{label?, description?, maxDepth?, slugScope?, proposalSource?, outline?, underConstruction?, published?, expectedVersion}` (`outline: "list"` only for a concept graph; `underConstruction` and `published` only signed in through Cloudflare Access, 403 on the LAN); settings left out keep their value, and `maxDepth: null` removes the limit |
 | POST | `/api/proposals` | Propose a provisional term `{scheme, broader?, source?, sourceScheme?, match?, label?, proposer, scopeNote?, altLabels?, slug?, evidence?, requestId?}`, copied from a term in another scheme. `broader` is optional only in a concept graph; `source` only where the scheme's `proposalSource` is `optional`, with `label` and `evidence` instead |
 | POST | `/api/subscribers/:id/progress` | Report `{log, through, schemes?, label?, blocked?, reset?}` |
 | GET | `/api/subscribers`, `/api/subscribers/:id` | Each subscriber's progress, pending changes and hold |

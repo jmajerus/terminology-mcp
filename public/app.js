@@ -101,6 +101,7 @@ function renderTree() {
   $('#scheme-settings').hidden = !schemeId;
   $('#scheme-kind').textContent = scheme()?.hierarchy === 'graph' ? scheme().outline === 'list' ? 'CONCEPT GRAPH · A–Z' : 'CONCEPT GRAPH' : scheme()?.hierarchy === 'poly' ? 'POLYHIERARCHY' : schemeId ? 'TREE SCHEME' : 'NO SCHEMES';
   if (scheme()?.underConstruction) $('#scheme-kind').textContent += ' · UNDER CONSTRUCTION';
+  if (scheme()?.published) $('#scheme-kind').textContent += ' · PUBLISHED';
   $('#scheme-notations').innerHTML = (scheme()?.notations ?? []).map(notation => `<span class="alias" title="${escape(notation.datatype)}">${escape(notation.value)}</span>`).join('');
   $('#term-count').textContent = `${terms.length} ${terms.length === 1 ? 'term' : 'terms'}`;
   const query = $('#search').value.trim().toLocaleLowerCase();
@@ -722,6 +723,12 @@ $('#scheme-settings').onclick = () => {
   $('#scheme-iris').hidden = !scheme().iris;
   $('#scheme-term-iri').textContent = scheme().iris?.term ?? '';
   $('#scheme-set-iri').textContent = scheme().iris?.set ?? '';
+  $('#scheme-iris-rebase').hidden = !!scheme().published;
+  $('#scheme-published').value = scheme().published ? 'on' : '';
+  // Also the owner's decision. A scheme without address patterns has nothing to make permanent yet.
+  $('#scheme-published').disabled = viewer.via !== 'access' || (!scheme().iris && !scheme().published);
+  $('#scheme-published-rebase').hidden = !!scheme().iris || !!scheme().published;
+  $('#scheme-published-note').hidden = viewer.via === 'access';
   $('#scheme-error').textContent = '';
   $('#scheme-dialog').showModal();
 };
@@ -735,7 +742,8 @@ $('#scheme-form').addEventListener('submit', async event => {
       maxDepth: value === '' ? null : Number(value),
       slugScope: $('#scheme-slug-scope').value, proposalSource: $('#scheme-proposal-source').value,
       ...(scheme().hierarchy === 'graph' ? { outline: $('#scheme-outline').value } : {}),
-      ...(($('#scheme-construction').value === 'on') !== !!scheme().underConstruction ? { underConstruction: $('#scheme-construction').value === 'on' } : {}), expectedVersion: state.version }) });
+      ...(($('#scheme-construction').value === 'on') !== !!scheme().underConstruction ? { underConstruction: $('#scheme-construction').value === 'on' } : {}),
+      ...(($('#scheme-published').value === 'on') !== !!scheme().published ? { published: $('#scheme-published').value === 'on' } : {}), expectedVersion: state.version }) });
     $('#scheme-dialog').close();
     await refresh(selectedId);
     notice(`Saved the settings of ${scheme().label}.`);

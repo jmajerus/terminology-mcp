@@ -191,6 +191,11 @@ patterns, so a term gets its public IRI when it becomes active and a
 collection when it is created. Before, terms added after a rebase kept URNs
 until someone ran it again. See [deployment](docs/deployment.md).
 
+**Published schemes (2026-12-26):** from version 1.0 a vocabulary's addresses
+are permanent. The owner marks its scheme published, and the store then refuses
+to rebase or delete it, or to delete its collections. See
+[deployment](docs/deployment.md#published-schemes).
+
 **quote-mcp as a subscriber (2026-11-01):** `human-work` follows
 `cc-subjects`. terminology-mcp becomes its master and quote-mcp a subscriber
 that keeps its integer concept ids and maps them to term ids. Three changes
@@ -253,7 +258,7 @@ should show for a deeper one).
   requestId, source), `created`/`changed` (changelog numbers).
   Derived: `path` (tree schemes), `depth`, `narrower[]`, usage counts.
 - **Scheme**: `id`, `label`, `description`, `hierarchy`, top terms,
-  admission test text, `slugUniqueDepths`, `maxDepth`, `underConstruction` (versioned: each change
+  admission test text, `slugUniqueDepths`, `maxDepth`, `underConstruction`, `published` (versioned: each change
   is a `scheme-changed` revision). The top terms of `cc-subjects` are CC's domains.
 - **Concept set**: `id`, `slug`, `label`, `description`, `owner`
   (a subscriber or the editor), `kind` (`theme`, `profile`, `map-view`),

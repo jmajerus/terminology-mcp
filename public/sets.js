@@ -57,7 +57,8 @@ async function selectSet(id) {
   for (const rule of set?.recipe?.around ?? []) addAround(rule);
   definitionMode();
   members = [...set?.members ?? []];
-  $('#delete-set').hidden = !id;
+  // A published scheme's addresses are permanent, so the server refuses to delete its collections.
+  $('#delete-set').hidden = !id || !!state.schemes.find(s => s.id === schemeId)?.published;
   $('#set-title').textContent = set?.label ?? 'New set'; $('#set-identity').textContent = set ? `${set.id} · ${set.owner}` : 'A stable ID is assigned when saved.';
   $('#member-search').value = ''; renderList(); renderMembers(); lockForm(form);
   $('#set-expansion').innerHTML = ''; $('#expansion-version').textContent = 'Preview to see the expansion.';

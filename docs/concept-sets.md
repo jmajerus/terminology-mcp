@@ -40,7 +40,8 @@ the definition and the vocabulary to the same changelog version.
 Delete retains history and the stable ID as a tombstone. A set referenced by a
 parent collection must first be removed from that parent's members.
 Its source IRI remains reserved after deletion and cannot be reassigned to a
-new set, term, or scheme.
+new set, term, or scheme. A set in a [published](deployment.md#published-schemes)
+scheme can't be deleted.
 
 ## Assigning a term to collections
 
